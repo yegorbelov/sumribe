@@ -1,0 +1,34 @@
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Bun / Node
+**/node_modules/
+**/dist/
+**/out/
+**/.turbo/
+
+# Vercel
+.vercel/
+
+# Go
+/api/bin/
+/api/vendor/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Logs
+*.log
+
+# Local tool settings
+.cursor/
