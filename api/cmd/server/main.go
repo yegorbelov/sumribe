@@ -26,7 +26,7 @@ func main() {
 
 
 	corsConfig := middleware.CORSConfig{
-		AllowOrigins: []string{"http://localhost:3000"},
+		AllowOrigins: []string{"http://localhost:3000", "https://sumribe-web-alpha.vercel.app"},
 		AllowMethods: []string{
 			http.MethodGet,
 			http.MethodPost,

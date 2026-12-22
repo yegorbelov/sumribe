@@ -1,5 +1,4 @@
-// const API_URL = import.meta.env.VITE_API_URL;
-const API_URL = 'http://localhost:8080';
+const API_URL = process.env.BUN_PUBLIC_API_URL;
 
 let isRefreshing = false;
 let refreshPromise: Promise<boolean> | null = null;
