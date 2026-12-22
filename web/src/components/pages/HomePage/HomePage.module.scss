@@ -1,4 +1,5 @@
 .homepage {
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   color: #000;
@@ -6,4 +7,88 @@
   max-width: 768px;
   padding: 16px;
   gap: 16px;
+  height: 100vh;
+
+  &__inner {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 40px 0;
+  }
+}
+
+.task {
+  background-color: var(--color-bg);
+  border-radius: 40px;
+  padding: 20px 40px;
+  gap: 10px;
+  display: flex;
+  flex-direction: column;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__deadline {
+    background: #000;
+    padding: 0 20px;
+    color: var(--color-bg);
+    border-radius: 40px;
+  }
+
+  &__assignee {
+    font-weight: bold;
+    padding: 0 20px;
+    border-radius: 40px;
+  }
+}
+
+.tasks-wrapper {
+  background-color: var(--color-surface);
+  border-radius: 50px;
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+  width: 100%;
+  animation: show 1s forwards;
+  opacity: 0;
+}
+
+.loader {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #000000;
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.summary {
+  animation: show 1s forwards;
+  opacity: 0;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(12px);
+  }
+
+  to {
+    filter: blur(0px);
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

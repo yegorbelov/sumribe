@@ -1,17 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap');
+
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
 }
+button,
+div {
+  font-family: inherit;
+  outline: none;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family:
+    'Libertinus Sans', system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
+  font-weight: 400;
+  font-style: normal;
   color-scheme: light dark;
-  --color-bg: #ffffff;
+  --color-bg: #fffcf2;
   --color-text: #f1f5f9;
-  --color-surface: #1e293b;
+  --color-surface: #ccc5b9;
   --color-border: #334155;
+  --color-accent: #eb5e28;
 }
 
 /* @media (prefers-color-scheme: dark) {
@@ -24,21 +39,10 @@
 } */
 body {
   margin: 0;
-  display: grid;
-  place-items: center;
   min-width: 320px;
   min-height: 100vh;
   position: relative;
   background-color: var(--color-bg);
-}
-
-.app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-  position: relative;
-  z-index: 1;
 }
 
 @media (prefers-reduced-motion) {
