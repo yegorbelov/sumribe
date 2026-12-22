@@ -1,5 +1,9 @@
 import styles from './Button.module.scss';
 
-export default function Button() {
-  return <button className={styles.button}>test</button>;
+export default function Button({ children, ...props }) {
+  return (
+    <button {...props} className={styles.button}>
+      Summarize
+    </button>
+  );
 }
