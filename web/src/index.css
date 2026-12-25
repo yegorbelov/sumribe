@@ -1,54 +1,60 @@
-@import url('https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
-button,
-div {
-  font-family: inherit;
-  outline: none;
-
-  &:focus-visible {
-    outline: none;
-  }
+* {
+  margin: 0;
+  padding: 0;
 }
 
 :root {
-  font-family:
-    'Libertinus Sans', system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  font-style: normal;
-  color-scheme: light dark;
-  --color-bg: #fffcf2;
-  --color-text: #f1f5f9;
-  --color-surface: #ccc5b9;
-  --color-border: #334155;
-  --color-accent: #eb5e28;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  color-scheme: light;
+  --color-bg: #f7f8fa;
+  --color-surface: #e9e9e9;
+  --color-accent: #20242b;
+  --color-sub-accent: #5a5a5a;
+  --h1: 700 40px/1.2 'Manrope', sans-serif;
+  --h2: 700 32px/1.2 'Manrope', sans-serif;
+  --h3: 600 24px/1.3 'Manrope', sans-serif;
+  --regular: 400 16px/1.5 'Manrope', sans-serif;
+  --small: 400 12px/1.4 'Manrope', sans-serif;
+  font: var(--regular);
+  color: #000;
+  background: var(--color-bg);
 }
 
-/* @media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #ffffff;
-    --color-text: #f1f5f9;
-    --color-surface: #1e293b;
-    --color-border: #334155;
-  }
-} */
 body {
-  margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  position: relative;
-  background-color: var(--color-bg);
+}
+button,
+textarea {
+  font: inherit;
+}
+button:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+h1 {
+  font: var(--h1);
+}
+h2 {
+  font: var(--h2);
+}
+h3 {
+  font: var(--h3);
 }
 
-@media (prefers-reduced-motion) {
+@media (prefers-reduced-motion: reduce) {
   *,
-  ::before,
-  ::after {
-    animation: none !important;
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

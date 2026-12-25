@@ -1,19 +1,23 @@
 services:
   api:
     build: ./api
+    env_file: ./api/.env
     ports:
       - '8080:8080'
     healthcheck:
       test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:8080/health']
-      interval: 30s
+      interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 5
       start_period: 5s
 
-  # web:
-  #   build: ./web
-  #   ports:
-  #     - '5173:5173'
-  #   depends_on:
-  #     api:
-  #       condition: service_healthy
+  web:
+    build:
+      context: ./web
+      args:
+        BUN_PUBLIC_API_URL: http://localhost:8080
+    ports:
+      - '3000:80'
+    depends_on:
+      api:
+        condition: service_healthy

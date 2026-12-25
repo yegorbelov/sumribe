@@ -1,71 +1,65 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ChevronDown, Paperclip } from 'lucide-react';
 import styles from './Textarea.module.scss';
+import Button from '../Button/Button';
 
 type TextareaProps = {
   onChange: (value: string) => void;
   value: string;
   placeholder: string;
+  onUpload: () => void;
 };
 
-export default function Textarea({
-  onChange,
-  value,
-  placeholder,
-}: TextareaProps) {
-  const ref = useRef<HTMLDivElement>(null);
+export default function Textarea({ onChange, value, placeholder, onUpload }: TextareaProps) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const mirror = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflow, setOverflow] = useState(false);
 
-  useEffect(() => {
-    if (ref.current && ref.current.innerText !== value) {
-      ref.current.innerText = value;
-    }
-  }, [value]);
+  useLayoutEffect(() => {
+    const element = mirror.current;
+    if (!element) return;
+    const measure = () => setOverflow(element.offsetHeight > 273);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (expanded && ref.current) ref.current.scrollTop = 0;
+  }, [expanded]);
 
   return (
-    <div className={styles['textarea-wrapper']}>
-      <div
-        ref={ref}
-        contentEditable
-        role='textbox'
-        aria-multiline='true'
-        data-empty={!value}
-        data-placeholder={placeholder}
-        className={styles.textarea}
-        suppressContentEditableWarning
-        onInput={(e) => {
-          const value = e.currentTarget.innerText;
-
-          if (!value.trim()) {
-            e.currentTarget.innerHTML = '';
-          }
-
-          e.currentTarget.dataset.empty = String(!value.trim());
-          onChange(value.trim() ? value : '');
-        }}
-        onPaste={(e) => {
-          e.preventDefault();
-
-          const text = e.clipboardData.getData('text/plain');
-          const selection = window.getSelection();
-
-          if (!selection || !selection.rangeCount) return;
-
-          const range = selection.getRangeAt(0);
-          range.deleteContents();
-
-          const node = document.createTextNode(text);
-          range.insertNode(node);
-
-          range.setStartAfter(node);
-          range.collapse(true);
-
-          selection.removeAllRanges();
-          selection.addRange(range);
-
-          const value = e.currentTarget.innerText;
-          e.currentTarget.dataset.empty = String(!value);
-          onChange(value);
-        }}
-      />
+    <div className={styles.wrapper} data-filled={Boolean(value)} data-clipped={overflow && !expanded} data-expanded={expanded}>
+      <div className={styles.grid}>
+        <div className={styles.field}>
+          <div ref={mirror} className={styles.mirror} aria-hidden="true">{value}{'\u200b'}</div>
+          <textarea
+            ref={ref}
+            className={styles.textarea}
+            aria-label={placeholder}
+            placeholder={placeholder}
+            value={value}
+            onChange={(event) => {
+              onChange(event.target.value);
+              if (!event.target.value) setExpanded(false);
+            }}
+          />
+        </div>
+      </div>
+      <Button className={styles.uploadButton} onClick={onUpload}
+        aria-label="Загрузить файл TXT или CSV" title="Загрузить TXT / CSV">
+        <Paperclip size={18} strokeWidth={1.8} aria-hidden="true" />
+      </Button>
+      <span className={styles.placeholder} aria-hidden="true">{placeholder}</span>
+      {(overflow || expanded) && (
+        <div className={styles.toggleArea}>
+          <Button className={styles.toggleButton} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Свернуть' : 'Раскрыть'} <ChevronDown className={expanded ? styles.up : undefined} size={24} strokeWidth={1.8} aria-hidden="true" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

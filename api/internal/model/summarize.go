@@ -6,9 +6,11 @@ type SummarizeRequest struct {
 }
 
 type Task struct {
-	Title    string `json:"title"`
-	Assignee string `json:"assignee,omitempty"`
-	Deadline string `json:"deadline,omitempty"`
+	Title        string `json:"title"`
+	Assignee     string `json:"assignee,omitempty"`
+	Deadline     string `json:"deadline,omitempty"`
+	DeadlineDate string `json:"deadlineDate,omitempty"`
+	DeadlineTime string `json:"deadlineTime,omitempty"`
 }
 
 type SummarizeResponse struct {

@@ -1,79 +1,130 @@
 import { summarize } from '@/api/summarize';
 import Button from '@/components/ui/Button/Button';
 import Textarea from '@/components/ui/Textarea/Textarea';
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { readMeetingFile } from '@/utils/meetingFile';
+import ReactMarkdown from 'react-markdown';
+import { FileText, ListCollapse } from 'lucide-react';
+import { TaskCalendar, type MeetingTask } from './TaskCalendar';
 import styles from './HomePage.module.scss';
 
-const COLORS = ['#98CDF3', '#F3DF98', '#F398E1', '#75EED0'];
+type MeetingSummary = { summary: string; tasks: MeetingTask[] };
 
 export default function HomePage() {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
-  const [result, setResult] = useState('');
+  const [result, setResult] = useState<MeetingSummary | null>(null);
   const [loading, setLoading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [fileMessage, setFileMessage] = useState('');
+  const [fileError, setFileError] = useState('');
+
+  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    setFileError('');
+    setFileMessage('');
+    try {
+      const content = await readMeetingFile(file);
+      setText((current) =>
+        current.trim() ? `${current}\n\n${content}` : content,
+      );
+      setFileMessage(`${file.name}`);
+    } catch (error) {
+      setFileError(
+        error instanceof Error ? error.message : 'Не удалось прочитать файл.',
+      );
+    }
+  }
 
   const handleSubmit = async () => {
     if (!text.trim()) {
-      setError('Put down some stuff');
+      setError('Вставьте текст встречи');
       return;
     }
-
     setError('');
     setLoading(true);
-
     try {
-      const data = await summarize(text);
-      setResult(data);
-    } catch (err) {
-      setError('Something went wrong');
+      setResult(await summarize(text));
+    } catch {
+      setError('Не удалось обработать встречу. Попробуйте ещё раз.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className={styles['homepage']}>
-      <div className={styles['homepage__inner']}>
+    <main className={styles.homepage}>
+      <section className={styles.inputSection} aria-label='Текст встречи'>
+        <input
+          ref={fileInput}
+          type='file'
+          accept='.txt,.csv,text/plain,text/csv'
+          hidden
+          onChange={handleFile}
+        />
         <Textarea
           placeholder='Вставьте текст встречи сюда'
           value={text}
-          onChange={(val) => setText(val)}
-        ></Textarea>
-
-        <Button onClick={handleSubmit}>
-          {loading ? <div className={styles.loader}></div> : 'Выжать'}
+          onChange={setText}
+          onUpload={() => fileInput.current?.click()}
+        />
+        <Button
+          onClick={handleSubmit}
+          disabled={loading}
+          aria-label={loading ? 'Обработка встречи' : 'Сжать'}
+          className={styles.submit}
+        >
+          {loading ? (
+            <span className={styles.loader} aria-label='Обработка' />
+          ) : (
+            <>
+              <ListCollapse size={22} strokeWidth={1.8} aria-hidden='true' />{' '}
+              Сжать
+            </>
+          )}
         </Button>
-
-        {result && (
-          <>
-            {result.summary && (
-              <div key={result.summary} className={styles['summary']}>
-                {result.summary}
-              </div>
-            )}
-            {result.tasks.length > 0 && (
-              <div key={result.tasks} className={styles['tasks-wrapper']}>
-                {result.tasks.map((task, i) => (
-                  <div className={styles['task']}>
-                    <div className={styles['task__header']}>
-                      <span
-                        style={{ backgroundColor: COLORS[i % 4] }}
-                        className={styles['task__assignee']}
-                      >
-                        {task.assignee}
-                      </span>
-                      <span className={styles['task__deadline']}>
-                        {task.deadline || 'Без срока'}
-                      </span>
-                    </div>
-                    <span>{task.title}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
+        {fileMessage && (
+          <p className={styles.fileMessage} role='status'>
+            {fileMessage}
+          </p>
         )}
-      </div>
-    </div>
+        {fileError && (
+          <p className={styles.error} role='alert'>
+            {fileError}
+          </p>
+        )}
+        {error && (
+          <p className={styles.error} role='alert'>
+            {error}
+          </p>
+        )}
+      </section>
+      {result && (
+        <>
+          <section className={styles.summarySection}>
+            <h2 className={styles.summaryTitle}>
+              <FileText size={28} strokeWidth={1.8} aria-hidden='true' />{' '}
+              Краткое резюме встречи
+            </h2>
+            <div className={styles.markdown}>
+              <ReactMarkdown>{result.summary || ''}</ReactMarkdown>
+            </div>
+          </section>
+          {result.tasks?.length ? (
+            <TaskCalendar
+              key={JSON.stringify(result.tasks)}
+              tasks={result.tasks}
+            />
+          ) : (
+            <section className={styles.summarySection} aria-labelledby='tasks-title'>
+              <h2 id='tasks-title'>Задачи</h2>
+              <p role='status'>На встрече не обсуждали задачи.</p>
+            </section>
+          )}
+        </>
+      )}
+    </main>
   );
 }

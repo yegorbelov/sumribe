@@ -14,21 +14,52 @@ import (
 )
 
 const systemPrompt = `Ты — ассистент для суммаризации встреч.
-Верни ТОЛЬКО валидный JSON без markdown.
+
+Верни ТОЛЬКО валидный JSON без markdown-обёртки.
 
 Формат:
-{"summary":"...","tasks":[{"title":"...","assignee":"...","deadline":"..."}],"noTasks":false}
+{
+  "summary": "...",
+  "tasks": [
+    {
+      "title": "...",
+      "assignee": "...",
+      "deadline": "...",
+      "deadlineDate": "YYYY-MM-DD или пустая строка",
+      "deadlineTime": "HH:mm или пустая строка"
+    }
+  ],
+  "noTasks": false
+}
 
 Правила:
-- assignee и deadline только если назвали на встрече
-- Если задач нет: {"summary":"...","tasks":[],"noTasks":true}
-- Не выдумывай информацию
-- Отвечай на русском`
+- summary должен быть структурированным Markdown-текстом.
+- Используй заголовки второго уровня (##), списки и жирное выделение.
+- Выделяй ключевые решения, договорённости и сроки.
+- Не превращай summary в слишком длинный пересказ.
+- tasks должны содержать конкретные действия, а не общие обсуждения.
+- assignee и deadline указывай только если они названы на встрече.
+- deadlineDate указывай в формате YYYY-MM-DD, только если дату можно однозначно определить из встречи. Для относительных сроков используй дату встречи, если она указана, иначе текущую дату. Если дату определить нельзя, верни пустую строку.
+- deadlineTime указывай в формате HH:mm только если для задачи явно названо время. Не подставляй время по умолчанию. Если время не названо или неоднозначно, верни пустую строку.
+- Не выдумывай информацию.
+- Если задач нет, верни tasks: [] и noTasks: true.
+- Пиши на русском языке.
+- Внутри JSON экранируй специальные символы корректно.`
+
+type deepseekResponseFormat struct {
+    Type string `json:"type"`
+}
+
+type deepseekThinking struct {
+    Type string `json:"type"`
+}
 
 type deepseekRequest struct {
-	Model       string             `json:"model"`
-	Messages    []deepseekMessage  `json:"messages"`
-	Temperature float64            `json:"temperature"`
+    Model          string                  `json:"model"`
+    Messages       []deepseekMessage       `json:"messages"`
+    Temperature    float64                 `json:"temperature"`
+    ResponseFormat deepseekResponseFormat `json:"response_format"`
+    Thinking deepseekThinking `json:"thinking"`
 }
 
 type deepseekMessage struct {
@@ -37,11 +68,12 @@ type deepseekMessage struct {
 }
 
 type deepseekResponse struct {
-	Choices []struct {
-		Message struct {
-			Content string `json:"content"`
-		} `json:"message"`
-	} `json:"choices"`
+    Choices []struct {
+        Message struct {
+            Content string `json:"content"`
+        } `json:"message"`
+        FinishReason string `json:"finish_reason"`
+    } `json:"choices"`
 }
 
 func Summarize(ctx context.Context, text string) (*model.SummarizeResponse, error) {
@@ -51,12 +83,18 @@ func Summarize(ctx context.Context, text string) (*model.SummarizeResponse, erro
     }
 
     body, err := json.Marshal(deepseekRequest{
-        Model: "deepseek-chat",
+        Model: "deepseek-flash",
         Messages: []deepseekMessage{
-            {Role: "system", Content: systemPrompt},
+            {Role: "system", Content: systemPrompt + "\nТекущая дата: " + time.Now().Format("2006-01-02")},
             {Role: "user", Content: text},
         },
         Temperature: 0.3,
+        ResponseFormat: deepseekResponseFormat{
+            Type: "json_object",
+        },
+        Thinking: deepseekThinking{
+            Type: "disabled",
+        },
     })
     if err != nil {
         return nil, fmt.Errorf("failed to encode request: %w", err)
