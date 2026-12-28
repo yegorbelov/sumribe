@@ -1,0 +1,56 @@
+$sm: 40rem;
+
+.hero {
+  width: min(768px, 100% - 32px);
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.logo {
+  width: 4rem;
+  height: 4rem;
+  color: var(--color-ink);
+}
+
+.settling {
+  animation: settling 1.2s ease-in-out infinite;
+}
+
+.title {
+  margin: 1.5rem 0 0;
+  max-width: 40rem;
+  font-family: 'Iowan Old Style';
+  font-size: 2.25rem;
+  line-height: 1.08;
+  font-weight: 500;
+  text-wrap: balance;
+
+  @media (min-width: $sm) {
+    font-size: 3.75rem;
+  }
+}
+
+.subtitle {
+  margin: 1rem 0 0;
+  max-width: 28rem;
+  font-family: 'Iowan Old Style';
+  font-size: 1.25rem;
+  line-height: 1.375;
+  font-style: italic;
+  text-wrap: pretty;
+  color: var(--color-muted);
+
+  @media (min-width: $sm) {
+    font-size: 1.5rem;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

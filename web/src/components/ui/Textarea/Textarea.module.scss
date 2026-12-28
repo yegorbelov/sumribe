@@ -4,7 +4,6 @@
   background: var(--color-surface);
   border-radius: 50px;
   overflow: hidden;
-  border: 1px solid #a5a9b0;
   &:has(.textarea:focus-visible) {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 2px var(--color-accent);

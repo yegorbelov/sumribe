@@ -8,6 +8,7 @@ import ReactMarkdown from 'react-markdown';
 import { FileText, ListCollapse } from 'lucide-react';
 import { TaskCalendar, type MeetingTask } from './TaskCalendar';
 import styles from './HomePage.module.scss';
+import { Hero } from './Hero/Hero';
 
 type MeetingSummary = { summary: string; tasks: MeetingTask[] };
 
@@ -73,6 +74,7 @@ export default function HomePage() {
 
   return (
     <main className={styles.homepage}>
+      <Hero pending={loading} />
       <Toast messages={messages} onDismiss={dismiss} />
       <section className={styles.inputSection} aria-label='Текст встречи'>
         <input

@@ -54,7 +54,6 @@ export default function Textarea({
             ref={ref}
             className={styles.textarea}
             aria-label={placeholder}
-            placeholder={placeholder}
             value={value}
             onChange={(event) => {
               onChange(event.target.value);

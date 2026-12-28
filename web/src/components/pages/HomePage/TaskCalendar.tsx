@@ -380,7 +380,7 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
     if (!current.active) {
       current.active = true;
       setDraggedId(current.id);
-        setPreview({ id: current.id, width: current.width, x, y });
+      setPreview({ id: current.id, width: current.width, x, y });
     }
     event.preventDefault();
     if (floating.current)
