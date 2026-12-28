@@ -1,16 +1,15 @@
 import {
   useLayoutEffect,
+  useEffect,
   useRef,
   useState,
   type PointerEvent,
-  type FormEvent,
 } from 'react';
 import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   GripVertical,
-  Pencil,
   CalendarPlus,
   ArrowUp,
   ArrowDown,
@@ -80,13 +79,6 @@ const shortDate = new Intl.DateTimeFormat('ru', {
 });
 
 type Slot = { day: string | null; time: string | null };
-type Edit = {
-  id: number;
-  title: string;
-  assignee: string;
-  day: string;
-  time: string;
-};
 type Drop = Slot & { target?: number; after: boolean; direction?: -1 | 1 };
 
 function slotOf(task: MeetingTask): Slot {
@@ -120,8 +112,17 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
       .map(taskDate)
       .filter((date): date is Date => date !== null)
       .sort((a, b) => a.getTime() - b.getTime())[0];
-    return monthStart(first ?? new Date());
+    return first ?? new Date();
   });
+  const [today, setToday] = useState(() => dateKey(new Date()));
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setToday(dateKey(new Date())),
+      60000,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+  const [view, setView] = useState<'month' | 'week' | 'day'>('month');
   const [sidebarOpen, setSidebarOpen] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -140,7 +141,6 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
   const positions = useRef<Map<number, DOMRect> | null>(null);
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
-  const [editing, setEditing] = useState<Edit | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [preview, setPreview] = useState<{
@@ -195,7 +195,7 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
     if (row && row.getBoundingClientRect().bottom > bounds.bottom) {
       element.scrollTop = row.getBoundingClientRect().top - bounds.top - 56;
     }
-  }, [month]);
+  }, [month, view]);
 
   function capturePositions() {
     if (
@@ -247,10 +247,29 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
   }
 
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const dates = Array.from(
+  const monthDates = Array.from(
     { length: days },
     (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1),
   );
+  const weekStart = new Date(
+    month.getFullYear(),
+    month.getMonth(),
+    month.getDate() - ((month.getDay() + 6) % 7),
+  );
+  const dates =
+    view === 'week'
+      ? Array.from(
+          { length: 7 },
+          (_, i) =>
+            new Date(
+              weekStart.getFullYear(),
+              weekStart.getMonth(),
+              weekStart.getDate() + i,
+            ),
+        )
+      : view === 'day'
+        ? [month]
+        : monthDates;
   const monthPrefix = dateKey(month).slice(0, 7);
   const times = new Set(
     Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00'),
@@ -263,7 +282,7 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
       unscheduled.push(entry);
       continue;
     }
-    if (!slot.day.startsWith(monthPrefix)) continue;
+    if (view === 'month' && !slot.day.startsWith(monthPrefix)) continue;
     if (slot.time) times.add(slot.time);
     const key = slot.day + '|' + (slot.time ?? '');
     groups.set(key, [...(groups.get(key) ?? []), entry]);
@@ -299,7 +318,6 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
       remaining.splice(index < 0 ? remaining.length : index, 0, updated);
       return remaining;
     });
-    setEditing(null);
     setAnnouncement(
       'Задача «' +
         entry.task.title +
@@ -323,7 +341,7 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
   }
 
   function pointerStart(event: PointerEvent<HTMLElement>, id: number) {
-    if (event.button !== 0 || editing?.id === id || drag.current) return;
+    if (event.button !== 0 || drag.current) return;
     const target = event.target as Element;
     const handle = target.closest('[data-drag-handle]');
     if (
@@ -362,8 +380,7 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
     if (!current.active) {
       current.active = true;
       setDraggedId(current.id);
-      setEditing(null);
-      setPreview({ id: current.id, width: current.width, x, y });
+        setPreview({ id: current.id, width: current.width, x, y });
     }
     event.preventDefault();
     if (floating.current)
@@ -386,7 +403,11 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
       next = {
         day:
           area.dataset.dropDay === 'unscheduled' ? null : area.dataset.dropDay!,
-        time: area.dataset.dropTime || null,
+        time:
+          area.dataset.dateOnly === 'true'
+            ? slotOf(entriesRef.current.find((e) => e.id === current.id)!.task)
+                .time
+            : area.dataset.dropTime || null,
         target: item ? Number(item.dataset.taskId) : undefined,
         after: rect ? event.clientY > rect.top + rect.height / 2 : false,
       };
@@ -416,11 +437,19 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
     if (!current) return;
     if (!cancel && current.active && current.drop) {
       if (current.drop.direction) {
-        const target = new Date(
-          month.getFullYear(),
-          month.getMonth() + current.drop.direction,
-          1,
-        );
+        const target =
+          view === 'month'
+            ? new Date(
+                month.getFullYear(),
+                month.getMonth() + current.drop.direction,
+                1,
+              )
+            : new Date(
+                month.getFullYear(),
+                month.getMonth(),
+                month.getDate() +
+                  current.drop.direction * (view === 'week' ? 7 : 1),
+              );
         const entry = entriesRef.current.find((item) => item.id === current.id);
         const old = entry && slotOf(entry.task);
         const day = parseDate(old?.day ?? undefined)?.getDate() ?? 1;
@@ -430,13 +459,22 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
           0,
         ).getDate();
         placeTask(current.id, {
-          day: dateKey(
-            new Date(
-              target.getFullYear(),
-              target.getMonth(),
-              Math.min(day, last),
-            ),
-          ),
+          day:
+            view === 'month'
+              ? dateKey(
+                  new Date(
+                    target.getFullYear(),
+                    target.getMonth(),
+                    Math.min(day, last),
+                  ),
+                )
+              : dateKey(
+                  new Date(
+                    target.getFullYear(),
+                    target.getMonth(),
+                    target.getDate(),
+                  ),
+                ),
           time: old?.time ?? null,
         });
         setMonth(target);
@@ -456,56 +494,6 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
       root.current.releasePointerCapture(current.pointerId);
   }
 
-  function startEdit(entry: Entry) {
-    const slot = slotOf(entry.task);
-    setEditing({
-      id: entry.id,
-      title: entry.task.title,
-      assignee: entry.task.assignee ?? '',
-      day: slot.day ?? '',
-      time: slot.time ?? '',
-    });
-  }
-
-  function saveEdit(event: FormEvent) {
-    event.preventDefault();
-    if (
-      !editing ||
-      !editing.title.trim() ||
-      (editing.day && !parseDate(editing.day))
-    )
-      return;
-    const edit = editing;
-    const slot = {
-      day: edit.day || null,
-      time: edit.day ? edit.time || null : null,
-    };
-    const previous = entriesRef.current.find((entry) => entry.id === edit.id);
-    if (!previous) return;
-    if (!sameSlot(slotOf(previous.task), slot)) placeTask(edit.id, slot);
-    else capturePositions();
-    setEntries((current) =>
-      current.map((entry) =>
-        entry.id === edit.id
-          ? {
-              ...entry,
-              task: {
-                ...(sameSlot(slotOf(entry.task), slot)
-                  ? entry.task
-                  : withSlot(entry.task, slot)),
-                title: edit.title.trim(),
-                assignee: edit.assignee.trim() || undefined,
-              },
-            }
-          : entry,
-      ),
-    );
-    setEditing(null);
-    const date = parseDate(edit.day);
-    if (date) setMonth(monthStart(date));
-    setAnnouncement('Задача «' + edit.title.trim() + '» сохранена');
-  }
-
   function renderCard(
     entry: Entry,
     slot: Slot,
@@ -515,7 +503,6 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
     const { id, task } = entry;
     const index = siblings.findIndex((item) => item.id === id);
     const marked = drop?.target === id;
-    const isEditing = !floatingCard && editing?.id === id;
     return (
       <li
         key={id}
@@ -559,72 +546,12 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
               >
                 <ArrowDown size={16} aria-hidden='true' />
               </Button>
-              <Button
-                className={styles.iconButton}
-                onClick={() => startEdit(entry)}
-                aria-label={'Редактировать задачу: ' + task.title}
-                title='Редактировать'
-              >
-                <Pencil size={17} aria-hidden='true' />
-              </Button>
               <span className={styles.grip} data-drag-handle aria-hidden='true'>
                 <GripVertical size={19} />
               </span>
             </div>
           </div>
-          {isEditing && editing ? (
-            <form className={styles.editor} onSubmit={saveEdit}>
-              <label>
-                Название
-                <input
-                  required
-                  value={editing.title}
-                  onChange={(event) =>
-                    setEditing({ ...editing, title: event.target.value })
-                  }
-                  autoFocus
-                />
-              </label>
-              <label>
-                Исполнитель
-                <input
-                  value={editing.assignee}
-                  onChange={(event) =>
-                    setEditing({ ...editing, assignee: event.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Дата
-                <input
-                  type='date'
-                  value={editing.day}
-                  onChange={(event) =>
-                    setEditing({ ...editing, day: event.target.value })
-                  }
-                />
-              </label>
-              <label>
-                Время
-                <input
-                  type='time'
-                  value={editing.time}
-                  disabled={!editing.day}
-                  onChange={(event) =>
-                    setEditing({ ...editing, time: event.target.value })
-                  }
-                />
-              </label>
-              <div className={styles.editorActions}>
-                <Button type='submit' className={styles.saveButton}>
-                  Сохранить
-                </Button>
-                <Button onClick={() => setEditing(null)}>Отмена</Button>
-              </div>
-            </form>
-          ) : (
-            <h4 className={styles.taskTitle}>{task.title}</h4>
-          )}
+          <h4 className={styles.taskTitle}>{task.title}</h4>
         </article>
       </li>
     );
@@ -648,10 +575,19 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
     return (
       <Button
         className={styles.iconButton}
-        aria-label={direction < 0 ? 'Предыдущий месяц' : 'Следующий месяц'}
+        aria-label={
+          (direction < 0 ? 'Назад: ' : 'Вперёд: ') +
+          (view === 'month' ? 'месяц' : view === 'week' ? 'неделя' : 'день')
+        }
         onClick={() =>
           setMonth(
-            new Date(month.getFullYear(), month.getMonth() + direction, 1),
+            view === 'month'
+              ? new Date(month.getFullYear(), month.getMonth() + direction, 1)
+              : new Date(
+                  month.getFullYear(),
+                  month.getMonth(),
+                  month.getDate() + direction * (view === 'week' ? 7 : 1),
+                ),
           )
         }
         data-month-direction={direction}
@@ -679,10 +615,6 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
       }}
     >
       <header className={styles.calendarHeader}>
-        <h2 id='calendar-title' className={styles.heading}>
-          <CalendarDays size={28} strokeWidth={1.8} aria-hidden='true' />{' '}
-          Календарь
-        </h2>
         <div className={styles.toolbar}>
           <Button
             ref={sidebarToggle}
@@ -699,10 +631,17 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
             )}
             Без даты ({unscheduled.length})
           </Button>
-          <nav className={styles.navigation} aria-label='Навигация по месяцам'>
+          <nav
+            className={styles.navigation}
+            aria-label='Навигация по календарю'
+          >
             {monthButton(-1)}
             <span aria-live='polite'>
-              {new Intl.DateTimeFormat('ru', { month: 'long', year: 'numeric' })
+              {new Intl.DateTimeFormat('ru', {
+                ...(view === 'day' ? { day: 'numeric' as const } : {}),
+                month: 'long',
+                year: 'numeric',
+              })
                 .format(month)
                 .replace(/\s*г\.$/, '')}
             </span>
@@ -742,6 +681,23 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
           </Button>
         </div>
       </header>
+      <div className={styles.viewSwitch} aria-label='Вид календаря'>
+        {(
+          [
+            ['month', 'Месяц'],
+            ['week', 'Неделя'],
+            ['day', 'День'],
+          ] as const
+        ).map(([key, label]) => (
+          <Button
+            key={key}
+            aria-pressed={view === key}
+            onClick={() => setView(key)}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
       <div className={styles.workspace} data-sidebar-open={sidebarOpen}>
         <div
           className={styles.sidebarSlot}
@@ -786,59 +742,125 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
           role='region'
           aria-label='Календарь по датам и времени'
         >
-          <table className={styles.table} style={{ width: 76 + days * 300 }}>
-            <caption className={styles.srOnly}>
-              Задачи по датам и времени
-            </caption>
-            <colgroup>
-              <col style={{ width: 76 }} />
-              {dates.map((date) => (
-                <col key={dateKey(date)} style={{ width: 300 }} />
+          {view === 'month' ? (
+            <div className={styles.monthGrid}>
+              {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d) => (
+                <div key={d} className={styles.weekdayLabel}>
+                  {d}
+                </div>
               ))}
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope='col' className={styles.corner}>
-                  Время
-                </th>
-                {dates.map((date) => (
-                  <th key={dateKey(date)} scope='col' data-day={date.getDate()}>
-                    <div className={styles.dateHeader}>
-                      <time dateTime={dateKey(date)}>{date.getDate()}</time>
-                      <span>{weekday.format(date)}</span>
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {timeRows.map((time) => (
-                <tr key={time || 'none'} data-time-row={time}>
-                  <th scope='row' className={styles.timeHeader}>
-                    {time ? <time dateTime={time}>{time}</time> : 'Без времени'}
-                  </th>
-                  {dates.map((date) => {
-                    const day = dateKey(date);
-                    const items = groups.get(day + '|' + time) ?? [];
-                    const active =
-                      !drop?.direction &&
-                      drop?.day === day &&
-                      drop.time === (time || null);
-                    return (
-                      <td
-                        key={day}
-                        data-drop-day={day}
-                        data-drop-time={time}
-                        className={active ? styles.dropTarget : undefined}
+              {Array.from(
+                { length: (monthDates[0]!.getDay() + 6) % 7 },
+                (_, i) => (
+                  <div key={'blank' + i} className={styles.blankDay} />
+                ),
+              )}
+              {monthDates.map((date) => {
+                const day = dateKey(date);
+                const items = entries.filter((e) => slotOf(e.task).day === day);
+                return (
+                  <div
+                    key={day}
+                    className={styles.monthDay}
+                    data-drop-day={day}
+                    data-today={day === today}
+                    data-date-only='true'
+                  >
+                    <Button
+                      className={styles.daySelect}
+                      onClick={() => {
+                        setMonth(date);
+                        setView('day');
+                      }}
+                    >
+                      <time
+                        dateTime={day}
+                        aria-current={day === today ? 'date' : undefined}
                       >
-                        {list(items, { day, time: time || null })}
-                      </td>
-                    );
-                  })}
+                        {date.getDate()}
+                      </time>
+                    </Button>
+                    {items.map((e) => (
+                      <div key={e.id} className={styles.monthEntry}>
+                        {list([e], slotOf(e.task))}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <table
+              className={styles.table}
+              style={{
+                width: view === 'day' ? '100%' : 76 + dates.length * 300,
+              }}
+            >
+              <caption className={styles.srOnly}>
+                Задачи по датам и времени
+              </caption>
+              <colgroup>
+                <col style={{ width: 100 }} />
+                {dates.map((date) => (
+                  <col
+                    key={dateKey(date)}
+                    style={{ width: view === 'day' ? undefined : 300 }}
+                  />
+                ))}
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope='col' className={styles.corner}>
+                    Время
+                  </th>
+                  {dates.map((date) => (
+                    <th
+                      key={dateKey(date)}
+                      scope='col'
+                      data-day={date.getDate()}
+                      data-today={dateKey(date) === today}
+                      aria-current={
+                        dateKey(date) === today ? 'date' : undefined
+                      }
+                    >
+                      <div className={styles.dateHeader}>
+                        <time dateTime={dateKey(date)}>{date.getDate()}</time>
+                        <span>{weekday.format(date)}</span>
+                      </div>
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {timeRows.map((time) => (
+                  <tr key={time || 'none'} data-time-row={time}>
+                    <th scope='row' className={styles.timeHeader}>
+                      {time ? <time dateTime={time}>{time}</time> : 'Весь день'}
+                    </th>
+                    {dates.map((date) => {
+                      const day = dateKey(date);
+                      const items = groups.get(day + '|' + time) ?? [];
+                      const active =
+                        !drop?.direction &&
+                        drop?.day === day &&
+                        drop.time === (time || null);
+                      return (
+                        <td
+                          key={day}
+                          data-drop-day={day}
+                          data-today={day === today}
+                          data-drop-time={time}
+                          className={active ? styles.dropTarget : undefined}
+                        >
+                          {list(items, { day, time: time || null })}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
       {preview &&
@@ -846,7 +868,10 @@ export function TaskCalendar({ tasks }: { tasks: MeetingTask[] }) {
         createPortal(
           <div
             ref={floating}
-            className={styles.floating}
+            className={
+              styles.floating +
+              (view === 'month' ? ' ' + styles.monthCompact : '')
+            }
             aria-hidden='true'
             inert
             style={{

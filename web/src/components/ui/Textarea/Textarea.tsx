@@ -8,9 +8,16 @@ type TextareaProps = {
   value: string;
   placeholder: string;
   onUpload: () => void;
+  onPaste: () => Promise<void>;
 };
 
-export default function Textarea({ onChange, value, placeholder, onUpload }: TextareaProps) {
+export default function Textarea({
+  onChange,
+  value,
+  placeholder,
+  onUpload,
+  onPaste,
+}: TextareaProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const mirror = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -31,10 +38,18 @@ export default function Textarea({ onChange, value, placeholder, onUpload }: Tex
   }, [expanded]);
 
   return (
-    <div className={styles.wrapper} data-filled={Boolean(value)} data-clipped={overflow && !expanded} data-expanded={expanded}>
+    <div
+      className={styles.wrapper}
+      data-filled={Boolean(value)}
+      data-clipped={overflow && !expanded}
+      data-expanded={expanded}
+    >
       <div className={styles.grid}>
         <div className={styles.field}>
-          <div ref={mirror} className={styles.mirror} aria-hidden="true">{value}{'\u200b'}</div>
+          <div ref={mirror} className={styles.mirror} aria-hidden='true'>
+            {value}
+            {'\u200b'}
+          </div>
           <textarea
             ref={ref}
             className={styles.textarea}
@@ -48,15 +63,41 @@ export default function Textarea({ onChange, value, placeholder, onUpload }: Tex
           />
         </div>
       </div>
-      <Button className={styles.uploadButton} onClick={onUpload}
-        aria-label="Загрузить файл TXT или CSV" title="Загрузить TXT / CSV">
-        <Paperclip size={18} strokeWidth={1.8} aria-hidden="true" />
+      {!value && (
+        <Button
+          className={styles.pasteButton}
+          onClick={onPaste}
+          aria-label='Загрузить файл TXT или CSV'
+          title='Загрузить TXT / CSV'
+        >
+          Вставить
+        </Button>
+      )}
+      <Button
+        className={styles.uploadButton}
+        onClick={onUpload}
+        aria-label='Загрузить файл TXT или CSV'
+        title='Загрузить TXT / CSV'
+      >
+        <Paperclip size={18} strokeWidth={1.8} aria-hidden='true' />
       </Button>
-      <span className={styles.placeholder} aria-hidden="true">{placeholder}</span>
+      <span className={styles.placeholder} aria-hidden='true'>
+        {placeholder}
+      </span>
       {(overflow || expanded) && (
         <div className={styles.toggleArea}>
-          <Button className={styles.toggleButton} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-            {expanded ? 'Свернуть' : 'Раскрыть'} <ChevronDown className={expanded ? styles.up : undefined} size={24} strokeWidth={1.8} aria-hidden="true" />
+          <Button
+            className={styles.toggleButton}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? 'Свернуть' : 'Раскрыть'}{' '}
+            <ChevronDown
+              className={`${styles['chevron']} ${expanded ? styles['chevron--up'] : ''}`}
+              size={24}
+              strokeWidth={1.8}
+              aria-hidden='true'
+            />
           </Button>
         </div>
       )}

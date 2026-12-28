@@ -1,7 +1,8 @@
 import { summarize } from '@/api/summarize';
 import Button from '@/components/ui/Button/Button';
+import Toast, { type ToastMessage } from '@/components/ui/Toast/Toast';
 import Textarea from '@/components/ui/Textarea/Textarea';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useCallback, useRef, useState, type ChangeEvent } from 'react';
 import { readMeetingFile } from '@/utils/meetingFile';
 import ReactMarkdown from 'react-markdown';
 import { FileText, ListCollapse } from 'lucide-react';
@@ -12,27 +13,32 @@ type MeetingSummary = { summary: string; tasks: MeetingTask[] };
 
 export default function HomePage() {
   const [text, setText] = useState('');
-  const [error, setError] = useState('');
+  const [messages, setMessages] = useState<ToastMessage[]>([]);
+  const nextId = useRef(0);
+  const notify = useCallback((type: ToastMessage['type'], text: string) => {
+    const id = nextId.current++;
+    setMessages((current) => [...current, { id, type, text }]);
+  }, []);
+  const dismiss = useCallback((id: number) => {
+    setMessages((current) => current.filter((message) => message.id !== id));
+  }, []);
   const [result, setResult] = useState<MeetingSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [fileMessage, setFileMessage] = useState('');
-  const [fileError, setFileError] = useState('');
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
     if (!file) return;
-    setFileError('');
-    setFileMessage('');
     try {
       const content = await readMeetingFile(file);
       setText((current) =>
         current.trim() ? `${current}\n\n${content}` : content,
       );
-      setFileMessage(`${file.name}`);
+      notify('info', 'Добавлен файл: ' + file.name);
     } catch (error) {
-      setFileError(
+      notify(
+        'error',
         error instanceof Error ? error.message : 'Не удалось прочитать файл.',
       );
     }
@@ -40,22 +46,34 @@ export default function HomePage() {
 
   const handleSubmit = async () => {
     if (!text.trim()) {
-      setError('Вставьте текст встречи');
+      notify('error', 'Вставьте текст встречи');
       return;
     }
-    setError('');
     setLoading(true);
     try {
       setResult(await summarize(text));
     } catch {
-      setError('Не удалось обработать встречу. Попробуйте ещё раз.');
+      notify('error', 'Не удалось обработать встречу. Попробуйте ещё раз.');
     } finally {
       setLoading(false);
     }
   };
 
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      setText(text);
+    } catch (error) {
+      notify(
+        'error',
+        'Не удалось прочитать буфер обмена. Проверьте разрешение браузера.',
+      );
+    }
+  };
+
   return (
     <main className={styles.homepage}>
+      <Toast messages={messages} onDismiss={dismiss} />
       <section className={styles.inputSection} aria-label='Текст встречи'>
         <input
           ref={fileInput}
@@ -69,6 +87,7 @@ export default function HomePage() {
           value={text}
           onChange={setText}
           onUpload={() => fileInput.current?.click()}
+          onPaste={handlePaste}
         />
         <Button
           onClick={handleSubmit}
@@ -85,21 +104,6 @@ export default function HomePage() {
             </>
           )}
         </Button>
-        {fileMessage && (
-          <p className={styles.fileMessage} role='status'>
-            {fileMessage}
-          </p>
-        )}
-        {fileError && (
-          <p className={styles.error} role='alert'>
-            {fileError}
-          </p>
-        )}
-        {error && (
-          <p className={styles.error} role='alert'>
-            {error}
-          </p>
-        )}
       </section>
       {result && (
         <>
@@ -110,18 +114,14 @@ export default function HomePage() {
             </h2>
             <div className={styles.markdown}>
               <ReactMarkdown>{result.summary || ''}</ReactMarkdown>
+              {!result.tasks?.length && <p>На встрече не обсуждали задачи.</p>}
             </div>
           </section>
-          {result.tasks?.length ? (
+          {result.tasks?.length !== 0 && (
             <TaskCalendar
               key={JSON.stringify(result.tasks)}
               tasks={result.tasks}
             />
-          ) : (
-            <section className={styles.summarySection} aria-labelledby='tasks-title'>
-              <h2 id='tasks-title'>Задачи</h2>
-              <p role='status'>На встрече не обсуждали задачи.</p>
-            </section>
           )}
         </>
       )}

@@ -14,7 +14,7 @@
 .grid {
   display: grid;
   grid-template-rows: minmax(273px, 0fr);
-  transition: grid-template-rows .4s ease;
+  transition: grid-template-rows 0.4s ease;
 }
 
 .wrapper[data-expanded='true'] .grid {
@@ -27,7 +27,8 @@
   overflow: hidden;
 }
 
-.mirror, .textarea {
+.mirror,
+.textarea {
   padding: 50px;
   font: var(--regular);
 }
@@ -49,16 +50,33 @@
   background: transparent;
   color: #000;
   outline: none;
-  &::placeholder { color: transparent; }
+  &::placeholder {
+    color: transparent;
+  }
 }
 
-.wrapper[data-expanded='true'] .textarea { overflow-y: hidden; }
+.wrapper[data-expanded='true'] .textarea {
+  overflow-y: hidden;
+}
 
 .textarea {
-  mask-image: linear-gradient(to bottom, transparent 0, black 18px, black calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 24px,
+    black calc(100% - 24px),
+    transparent 100%
+  );
 }
 .wrapper[data-clipped='true'] .textarea {
-  mask-image: linear-gradient(to bottom, transparent 0, black 18px, black calc(100% - 65px), transparent 100%);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 50px,
+    black calc(100% - 60px),
+    rgba(0, 0, 0, 0.5) calc(100% - 50px),
+    transparent 100%
+  );
 }
 
 .placeholder {
@@ -71,13 +89,29 @@
   opacity: 1;
   transform: translateY(0);
   filter: blur(0);
-  transition: opacity .25s ease, transform .25s ease, filter .25s ease;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    filter 0.25s ease;
 }
 
 .wrapper[data-filled='true'] .placeholder {
   opacity: 0;
   transform: translateY(-10px);
   filter: blur(3px);
+}
+
+.pasteButton {
+  position: absolute;
+  z-index: 2;
+  left: 50px;
+  top: 40%;
+  transform: translate(0%, -50%);
+  display: grid;
+  place-items: center;
+  background-color: var(--color-bg);
+  border: 0;
+  cursor: pointer;
 }
 
 .uploadButton {
@@ -94,8 +128,14 @@
   background: transparent;
   color: #646970;
   cursor: pointer;
-  transition: background .2s ease, color .2s ease;
-  &:hover, &:focus-visible { background: #d7d9dd; color: var(--color-accent); }
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+  &:hover,
+  &:focus-visible {
+    background: #d7d9dd;
+    color: var(--color-accent);
+  }
 }
 
 .toggleArea {
@@ -105,8 +145,6 @@
   right: 0;
   display: flex;
   justify-content: center;
-  padding: 30px 12px 20px;
-  background: linear-gradient(transparent, var(--color-surface) 55%);
   pointer-events: none;
 
   button {
@@ -114,7 +152,9 @@
     border: 0;
     background: transparent;
     color: #000;
-    font: 600 18px/1.5 'Manrope', sans-serif;
+    font:
+      600 18px/1.5 'Manrope',
+      sans-serif;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -136,38 +176,44 @@
   background: transparent;
   color: #646970;
   cursor: pointer;
-  transition: background .2s ease, color .2s ease;
-  &:hover, &:focus-visible { background: #d7d9dd; color: var(--color-accent); }
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+  &:hover,
+  &:focus-visible {
+    background: #d7d9dd;
+    color: var(--color-accent);
+  }
 }
 
 .toggleArea {
-  padding: 4px 12px;
-  background: var(--color-surface);
-  button { flex-direction: row; gap: 6px; }
+  button {
+    flex-direction: row;
+    gap: 6px;
+  }
 }
 
-@media (max-width: 540px) {
-  .mirror, .textarea { padding: 24px 24px 42px; }
-  .placeholder { top: 24px; left: 24px; right: 24px; }
-  .wrapper { border-radius: 30px; }
-  .uploadButton { right: 8px; bottom: 5px; }
-}
+.chevron {
+  transform: rotate(0deg);
+  transition: transform 0.4s ease;
 
-.up { transform: rotate(180deg); }
+  &--up {
+    transform: rotate(180deg);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .grid, .placeholder, .uploadButton { transition: none; }
+  .grid,
+  .placeholder,
+  .uploadButton {
+    transition: none;
+  }
 }
 
 .toggleArea {
-  height: 48px;
-  padding: 0;
-  background: linear-gradient(transparent, var(--color-surface) 40%);
+  padding: 6px;
+  position: absolute;
   .toggleButton {
-    position: absolute;
-    bottom: 4px;
-    left: 50%;
-    transform: translateX(-50%);
     padding: 4px 10px;
     flex-direction: row;
     gap: 6px;

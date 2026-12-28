@@ -5,7 +5,7 @@
   flex: 0 0 100dvh;
   display: flex;
   flex-direction: column;
-  padding-top: 20px;
+  // padding-top: 20px;
   --grid-edge: #b7bac1;
   --grid-header: #eef0f3;
   --sidebar-width: clamp(230px, 24vw, 340px);
@@ -77,7 +77,6 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  border-block: 1px solid var(--grid-edge);
   transition: grid-template-columns 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   &[data-sidebar-open='true'] {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
@@ -120,7 +119,8 @@
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: auto;
   scrollbar-color: #9da2aa transparent;
   &:focus-visible {
     outline: 2px solid var(--color-accent);
@@ -134,8 +134,8 @@
   color: inherit;
   th,
   td {
-    border-right: 1px solid var(--grid-edge);
-    border-bottom: 1px solid var(--grid-edge);
+    border-right: 0.5px solid var(--grid-edge);
+    border-bottom: 0.5px solid var(--grid-edge);
   }
   thead th {
     position: sticky;
@@ -143,10 +143,9 @@
     z-index: 3;
     height: 56px;
     background: var(--grid-header);
-    border-top: 1px solid var(--grid-edge);
   }
   td {
-    height: 54px;
+    height: 48px;
     padding: 8px;
     vertical-align: top;
     transition: background-color 0.15s ease;
@@ -157,9 +156,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 12px;
-  font: var(--regular);
   span {
-    font: var(--small);
     color: #555b65;
     text-transform: capitalize;
   }
@@ -170,7 +167,7 @@
   left: 0;
   background: var(--grid-header);
   text-align: center;
-  font: var(--small);
+  font: var(--regular);
   border-left: 1px solid var(--grid-edge);
 }
 .table .corner {
@@ -302,36 +299,6 @@
   }
 }
 
-.editor {
-  user-select: text;
-  display: grid;
-  gap: 8px;
-  margin-top: 8px;
-  cursor: auto;
-  label {
-    display: grid;
-    gap: 3px;
-    font: var(--small);
-  }
-  input {
-    width: 100%;
-    min-width: 0;
-    border: 1px solid var(--grid-edge);
-    border-radius: 8px;
-    padding: 5px 8px;
-    color: inherit;
-    background: transparent;
-    font: inherit;
-  }
-}
-.editorActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.saveButton {
-  background: #dce8f6;
-}
 .srOnly {
   position: absolute;
   width: 1px;
@@ -394,4 +361,119 @@
     animation: none;
     transform: none;
   }
+}
+
+.viewSwitch {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  button[aria-pressed='true'] {
+    background: var(--color-surface);
+  }
+  border-bottom: 1px solid var(--grid-edge);
+}
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--grid-edge);
+  min-height: 100%;
+}
+.weekdayLabel,
+.monthDay,
+.blankDay {
+  border-right: 1px solid var(--grid-edge);
+  border-bottom: 1px solid var(--grid-edge);
+}
+.weekdayLabel {
+  text-align: center;
+  padding: 8px;
+  background: var(--grid-header);
+}
+.monthDay {
+  min-height: 110px;
+  padding: 6px;
+  min-width: 0;
+}
+.blankDay {
+  background: var(--grid-header);
+}
+.daySelect {
+  padding: 3px 8px;
+}
+.monthEntry {
+  margin-top: 6px;
+}
+.monthEntry small {
+  font: var(--small);
+}
+.monthDay .card {
+  padding: 8px;
+  border-radius: 14px;
+}
+.monthDay .cardHeader {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .monthGrid {
+    min-width: 760px;
+  }
+}
+.monthGrid {
+  min-width: 980px;
+}
+.monthDay .card {
+  padding: 14px 16px;
+  border-radius: 24px;
+}
+
+.monthDay,
+.monthCompact {
+  .card {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .cardHeader {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .cardActions {
+    flex: none;
+  }
+  .cardActions .iconButton {
+    display: none;
+  }
+  .assignee {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font:
+      600 13px/1.5 'Manrope',
+      sans-serif;
+    padding: 1px 8px;
+  }
+  .taskTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font: var(--regular);
+  }
+  .grip {
+    touch-action: none;
+  }
+}
+
+.monthDay[data-today='true'] .daySelect,
+.table th[data-today='true'] .dateHeader time {
+  background: var(--color-accent);
+  color: var(--color-surface);
+  border-radius: 20px;
+}
+.table th[data-today='true'] .dateHeader time {
+  padding: 2px 8px;
+}
+.monthDay[data-today='true'].dropTarget,
+.table td[data-today='true'].dropTarget {
+  background: #dce8f6;
 }
