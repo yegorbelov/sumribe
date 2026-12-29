@@ -50,6 +50,14 @@ export default function HomePage() {
       notify('error', 'Вставьте текст встречи');
       return;
     }
+    if (text.length < 40) {
+      notify('error', 'Текст слишком короткий. Минимум 40 символов.');
+      return;
+    }
+    if (text.length > 24000) {
+      notify('error', 'Текст слишком длинный. Максимум 24 000 символов.');
+      return;
+    }
     setLoading(true);
     try {
       setResult(await summarize(text));
@@ -91,9 +99,18 @@ export default function HomePage() {
           onUpload={() => fileInput.current?.click()}
           onPaste={handlePaste}
         />
+        <span
+          className={`${styles.charCounter} ${
+            text.length > 0 && (text.length < 40 || text.length > 24000)
+              ? styles.charCounterInvalid
+              : ''
+          }`}
+        >
+          {text.length} / 24 000 символов
+        </span>
         <Button
           onClick={handleSubmit}
-          disabled={loading}
+          disabled={loading || !text.trim() || text.length < 40 || text.length > 24000}
           aria-label={loading ? 'Обработка встречи' : 'Сжать'}
           className={styles.submit}
         >

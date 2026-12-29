@@ -52,6 +52,17 @@
   }
 }
 
+.charCounter {
+  font: var(--small);
+  color: #505761;
+  align-self: flex-end;
+  margin-right: 4px;
+}
+
+.charCounterInvalid {
+  color: #a12020;
+}
+
 .summarySection {
   gap: 10px;
   h2 {
