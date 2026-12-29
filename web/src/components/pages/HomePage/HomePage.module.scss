@@ -52,6 +52,21 @@
   }
 }
 
+.assigneeFilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font: var(--small);
+  color: #000;
+}
+
+.assigneeFilterLabel {
+  font: var(--small);
+  color: #505761;
+}
+
 .charCounter {
   font: var(--small);
   color: #505761;

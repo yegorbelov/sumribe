@@ -1,0 +1,65 @@
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font: var(--small);
+  color: #000;
+  user-select: none;
+
+  &:has(input:focus-visible) .box {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .box {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #000;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: #fff;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+
+    svg {
+      display: block;
+    }
+  }
+
+  [data-checked='true'] .box {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+
+    svg {
+      color: #fff;
+    }
+  }
+
+  [data-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+
+    .box {
+      border-color: #646970;
+      background: #d7d9dd;
+    }
+  }
+
+  .text {
+    font: var(--small);
+    color: #000;
+  }
+}

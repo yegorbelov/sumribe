@@ -2,11 +2,19 @@ import { summarize } from '@/api/summarize';
 import Button from '@/components/ui/Button/Button';
 import Toast, { type ToastMessage } from '@/components/ui/Toast/Toast';
 import Textarea from '@/components/ui/Textarea/Textarea';
-import { useCallback, useRef, useState, type ChangeEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from 'react';
 import { readMeetingFile } from '@/utils/meetingFile';
 import ReactMarkdown from 'react-markdown';
 import { FileText, ListCollapse } from 'lucide-react';
 import { TaskCalendar, type MeetingTask } from './TaskCalendar';
+import Checkbox from '@/components/ui/Checkbox/Checkbox';
 import styles from './HomePage.module.scss';
 import { Hero } from './Hero/Hero';
 
@@ -26,6 +34,29 @@ export default function HomePage() {
   const [result, setResult] = useState<MeetingSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [selectedAssignees, setSelectedAssignees] = useState<Set<string>>(
+    new Set(),
+  );
+  const allAssignees = useMemo(
+    () =>
+      [
+        ...new Set(
+          (result?.tasks ?? []).map((task) => task.assignee).filter(Boolean),
+        ),
+      ],
+    [result],
+  );
+
+  useEffect(() => {
+    if (result?.tasks?.length) {
+      const assignees = [
+        ...new Set(result.tasks.map((task) => task.assignee).filter(Boolean)),
+      ];
+      setSelectedAssignees(new Set(assignees));
+    } else if (!result) {
+      setSelectedAssignees(new Set());
+    }
+  }, [result]);
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -79,6 +110,28 @@ export default function HomePage() {
       );
     }
   };
+
+  const toggleAssignee = (name: string) => {
+    setSelectedAssignees((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
+
+  const toggleAll = () => {
+    setSelectedAssignees((prev) => {
+      if (prev.size === allAssignees.length && allAssignees.length > 0) {
+        return new Set();
+      }
+      return new Set(allAssignees);
+    });
+  };
+
+  const filteredTasks = (result?.tasks ?? []).filter(
+    (task) => !task.assignee || selectedAssignees.has(task.assignee),
+  );
 
   return (
     <main className={styles.homepage}>
@@ -136,11 +189,34 @@ export default function HomePage() {
               {!result.tasks?.length && <p>На встрече не обсуждали задачи.</p>}
             </div>
           </section>
-          {result.tasks?.length !== 0 && (
-            <TaskCalendar
-              key={JSON.stringify(result.tasks)}
-              tasks={result.tasks}
-            />
+          {result?.tasks?.length !== 0 && (
+            <>
+              <section className={styles.assigneeFilter}>
+                <span className={styles.assigneeFilterLabel}>
+                  Показывать в календаре:
+                </span>
+                <Checkbox
+                  checked={
+                    selectedAssignees.size === allAssignees.length &&
+                    allAssignees.length > 0
+                  }
+                  onChange={toggleAll}
+                  label='Все'
+                />
+                {allAssignees.map((name) => (
+                  <Checkbox
+                    key={name}
+                    checked={selectedAssignees.has(name)}
+                    onChange={() => toggleAssignee(name)}
+                    label={name}
+                  />
+                ))}
+              </section>
+              <TaskCalendar
+                key={JSON.stringify(result.tasks)}
+                tasks={filteredTasks}
+              />
+            </>
           )}
         </>
       )}
