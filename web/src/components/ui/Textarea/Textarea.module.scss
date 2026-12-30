@@ -79,6 +79,9 @@
   right: 50px;
   color: #555;
   pointer-events: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
   opacity: 1;
   transform: translateY(0);
   filter: blur(0);
@@ -101,8 +104,10 @@
   top: 40%;
   transform: translateY(-50%);
   display: flex;
-  flex-wrap: wrap;
+  // flex-wrap: wrap;
+  overflow: scroll;
   gap: 8px;
+  max-width: 100%;
 }
 
 .textarea__action {

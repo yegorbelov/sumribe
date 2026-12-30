@@ -31,4 +31,47 @@
   text-box: trim-both cap alphabetic;
 }
 
+.header__clear {
+  flex: none;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 500 13px/1.2 'Manrope', sans-serif;
+  color: #8a8f98;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    background: var(--color-surface);
+    color: #20242b;
+  }
+
+  &:active {
+    background: #dfe2e7;
+  }
+}
+
+@media (max-width: 768px) {
+  .header__clear {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .header__clear-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__clear {
+    transition: none;
+  }
+}
+
 

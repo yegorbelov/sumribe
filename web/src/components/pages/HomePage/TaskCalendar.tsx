@@ -10,6 +10,7 @@ import { UnscheduledSidebar } from './calendarParts/UnscheduledSidebar';
 import { AssigneeSidebar } from './calendarParts/AssigneeSidebar';
 import { DragPreview } from './calendarParts/DragPreview';
 import { useTaskDrag } from './useTaskDrag';
+import { UNASSIGNED_ASSIGNEE } from './useAssigneeFilter';
 import {
   COLORS,
   dateKey,
@@ -37,6 +38,7 @@ function isNarrowScreen() {
 
 export function TaskCalendar({
   tasks,
+  onTasksChange,
   assignees,
   hasUnassigned,
   selectedAssignees,
@@ -44,6 +46,7 @@ export function TaskCalendar({
   onToggleAllAssignees,
 }: {
   tasks: MeetingTask[];
+  onTasksChange: (tasks: MeetingTask[]) => void;
   assignees: string[];
   hasUnassigned: boolean;
   selectedAssignees: ReadonlySet<string>;
@@ -53,9 +56,6 @@ export function TaskCalendar({
   const [entries, setEntries] = useState<Entry[]>(() =>
     tasks.map((task, id) => ({ id, task })),
   );
-  useEffect(() => {
-    setEntries(tasks.map((task, id) => ({ id, task })));
-  }, [tasks]);
 
   const [month, setMonth] = useState(() => {
     const first = tasks
@@ -91,6 +91,9 @@ export function TaskCalendar({
   const sidebarToggle = useRef<HTMLButtonElement>(null);
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
+  const visibleEntries = entries.filter(({ task }) =>
+    selectedAssignees.has(task.assignee ?? UNASSIGNED_ASSIGNEE),
+  );
 
   useLayoutEffect(() => {
     const element = scroller.current;
@@ -98,6 +101,9 @@ export function TaskCalendar({
     element.scrollLeft = 0;
     element.scrollTop = 0;
     const first = entriesRef.current
+      .filter(({ task }) =>
+        selectedAssignees.has(task.assignee ?? UNASSIGNED_ASSIGNEE),
+      )
       .map(({ task }) => ({ date: taskDate(task), time: taskTime(task) }))
       .filter(
         ({ date }) =>
@@ -130,32 +136,31 @@ export function TaskCalendar({
   function placeTask(id: number, slot: Slot, target?: number, after = false) {
     const date = parseDate(slot.day ?? undefined);
     if (slot.day && !date) return;
-    const entry = entriesRef.current.find((item) => item.id === id);
+    const current = entriesRef.current;
+    const entry = current.find((item) => item.id === id);
     if (!entry || target === id) return;
     capturePositions();
-    setEntries((current) => {
-      const item = current.find((candidate) => candidate.id === id);
-      if (!item) return current;
-      const updated = sameSlot(slotOf(item.task), slot)
-        ? item
-        : { ...item, task: withSlot(item.task, slot) };
-      const remaining = current.filter((candidate) => candidate.id !== id);
-      let index =
-        target === undefined
-          ? -1
-          : remaining.findIndex((candidate) => candidate.id === target);
-      if (index >= 0) index += after ? 1 : 0;
-      else {
-        for (let i = remaining.length - 1; i >= 0; i--) {
-          if (sameSlot(slotOf(remaining[i]!.task), slot)) {
-            index = i + 1;
-            break;
-          }
+    const updated = sameSlot(slotOf(entry.task), slot)
+      ? entry
+      : { ...entry, task: withSlot(entry.task, slot) };
+    const remaining = current.filter((candidate) => candidate.id !== id);
+    let index =
+      target === undefined
+        ? -1
+        : remaining.findIndex((candidate) => candidate.id === target);
+    if (index >= 0) index += after ? 1 : 0;
+    else {
+      for (let i = remaining.length - 1; i >= 0; i--) {
+        if (sameSlot(slotOf(remaining[i]!.task), slot)) {
+          index = i + 1;
+          break;
         }
       }
-      remaining.splice(index < 0 ? remaining.length : index, 0, updated);
-      return remaining;
-    });
+    }
+    remaining.splice(index < 0 ? remaining.length : index, 0, updated);
+    entriesRef.current = remaining;
+    setEntries(remaining);
+    onTasksChange(remaining.map((item) => item.task));
     setAnnouncement(
       'Задача «' +
         entry.task.title +
@@ -291,7 +296,7 @@ export function TaskCalendar({
   );
   const groups = new Map<string, Entry[]>();
   const unscheduled: Entry[] = [];
-  for (const entry of entries) {
+  for (const entry of visibleEntries) {
     const slot = slotOf(entry.task);
     if (!slot.day) {
       unscheduled.push(entry);
@@ -307,12 +312,12 @@ export function TaskCalendar({
   const previewEntry =
     preview && entries.find((entry) => entry.id === preview.id);
 
-  const canExport = entries.some(({ task }) => taskDate(task));
+  const canExport = visibleEntries.some(({ task }) => taskDate(task));
   const assigneeFilterCount = assignees.length + (hasUnassigned ? 1 : 0);
   const assigneePanelOpen = assigneeSidebarOpen && assigneeFilterCount > 0;
 
   async function onExport() {
-    const events = entries.flatMap(({ id, task }) => {
+    const events = visibleEntries.flatMap(({ id, task }) => {
       const slot = slotOf(task);
       return slot.day
         ? [
@@ -411,7 +416,7 @@ export function TaskCalendar({
           {view === 'month' ? (
             <MonthView
               monthDates={monthDates}
-              shown={entries}
+              shown={visibleEntries}
               today={today}
               draggedId={draggedId}
               colors={colors}

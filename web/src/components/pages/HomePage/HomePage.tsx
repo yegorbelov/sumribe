@@ -10,25 +10,27 @@ import Textarea from '@/components/ui/Textarea/Textarea';
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ChangeEvent,
 } from 'react';
 import { readMeetingFile } from '@/utils/meetingFile';
+import { loadStoredState, saveStoredState } from '@/utils/appStorage';
 import ReactMarkdown from 'react-markdown';
-import { Check, Copy, FileText, ListCollapse } from 'lucide-react';
+import { Check, Copy, ListCollapse } from 'lucide-react';
 import { TaskCalendar } from './TaskCalendar';
-import {
-  UNASSIGNED_ASSIGNEE,
-  useAssigneeFilter,
-} from './useAssigneeFilter';
+import { useAssigneeFilter } from './useAssigneeFilter';
 import { MEETING_EXAMPLE } from './meetingExample';
 import styles from './HomePage.module.scss';
 import { Hero } from './Hero/Hero';
 
-export default function HomePage() {
-  const [text, setText] = useState('');
+export default function HomePage({
+  onHasDataChange,
+}: {
+  onHasDataChange: (hasData: boolean) => void;
+}) {
+  const [stored] = useState(loadStoredState);
+  const [text, setText] = useState(stored.text);
   const [messages, setMessages] = useState<ToastMessage[]>([]);
   const nextId = useRef(0);
   const notify = useCallback((type: ToastMessage['type'], text: string) => {
@@ -38,7 +40,8 @@ export default function HomePage() {
   const dismiss = useCallback((id: number) => {
     setMessages((current) => current.filter((message) => message.id !== id));
   }, []);
-  const [result, setResult] = useState<MeetingSummary | null>(null);
+  const [result, setResult] = useState<MeetingSummary | null>(stored.result);
+  const [round, setRound] = useState(0);
   const [loading, setLoading] = useState(false);
   const [summaryCopied, setSummaryCopied] = useState(false);
   const copyTimer = useRef<number | null>(null);
@@ -57,7 +60,21 @@ export default function HomePage() {
     selectedAssignees,
     toggleAssignee,
     toggleAll,
-  } = useAssigneeFilter(result);
+  } = useAssigneeFilter(result, round, stored.selectedAssignees);
+
+  useEffect(() => {
+    saveStoredState({
+      text,
+      result,
+      selectedAssignees: [...selectedAssignees],
+    });
+  }, [text, result, selectedAssignees]);
+
+  const hasData = Boolean(text) || result !== null;
+
+  useEffect(() => {
+    onHasDataChange(hasData);
+  }, [hasData, onHasDataChange]);
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -94,6 +111,7 @@ export default function HomePage() {
     setLoading(true);
     try {
       setResult(await summarize(text));
+      setRound((value) => value + 1);
     } catch (error) {
       notify(
         'error',
@@ -136,14 +154,6 @@ export default function HomePage() {
     }
   };
 
-  const filteredTasks = useMemo(
-    () =>
-      (result?.tasks ?? []).filter((task) =>
-        selectedAssignees.has(task.assignee ?? UNASSIGNED_ASSIGNEE),
-      ),
-    [result, selectedAssignees],
-  );
-
   const tooShort = text.length > 0 && text.length < MIN_TEXT_LENGTH;
   const tooLong = text.length > MAX_TEXT_LENGTH;
   const counterClassName = [
@@ -155,11 +165,18 @@ export default function HomePage() {
 
   const hasResult = Boolean(result?.tasks?.length);
 
+  const mainClassName = [
+    styles['home-page__main'],
+    hasResult ? '' : styles['home-page__main--no-calendar'],
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <main className={styles['home-page']}>
       <Toast messages={messages} onDismiss={dismiss} />
       <div className={styles['home-page__layout']}>
-        <div className={styles['home-page__main']}>
+        <div className={mainClassName}>
           <Hero />
           <section
             className={styles['home-page__input-section']}
@@ -199,7 +216,10 @@ export default function HomePage() {
               className={styles['home-page__submit']}
             >
               {loading ? (
-                <span className={styles['home-page__loader']} aria-label='Обработка' />
+                <span
+                  className={styles['home-page__loader']}
+                  aria-label='Обработка'
+                />
               ) : (
                 <>
                   <ListCollapse
@@ -217,7 +237,7 @@ export default function HomePage() {
             <>
               <section className={styles['home-page__summary-section']}>
                 <h2 className={styles['home-page__summary-title']}>
-                  <FileText size={28} strokeWidth={1.8} aria-hidden='true' />{' '}
+                  {/* <FileText size={28} strokeWidth={1.8} aria-hidden='true' />{' '} */}
                   Краткое резюме встречи
                 </h2>
                 <div className={styles['home-page__markdown']}>
@@ -245,8 +265,11 @@ export default function HomePage() {
               </section>
               {hasResult && (
                 <TaskCalendar
-                  key={JSON.stringify(result.tasks)}
-                  tasks={filteredTasks}
+                  key={round}
+                  tasks={result.tasks}
+                  onTasksChange={(tasks) =>
+                    setResult((prev) => (prev ? { ...prev, tasks } : prev))
+                  }
                   assignees={allAssignees}
                   hasUnassigned={hasUnassigned}
                   selectedAssignees={selectedAssignees}

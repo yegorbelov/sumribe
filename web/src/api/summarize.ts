@@ -23,9 +23,7 @@ async function readErrorMessage(response: Response) {
     if (typeof data.message === 'string' && data.message.trim()) {
       return data.message;
     }
-  } catch {
-    // тело ошибки может быть не JSON
-  }
+  } catch {}
   return 'Не удалось обработать встречу. Попробуйте ещё раз.';
 }
 

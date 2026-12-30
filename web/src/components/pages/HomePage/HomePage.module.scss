@@ -18,6 +18,10 @@
   align-items: center;
 }
 
+.home-page__main--no-calendar {
+  padding-bottom: 96px;
+}
+
 .home-page__input-section {
   position: relative;
   width: min(768px, 100% - 32px);
@@ -161,6 +165,10 @@
 @media (max-width: 768px) {
   .home-page__main {
     gap: 16px;
+  }
+
+  .home-page__main--no-calendar {
+    padding-bottom: 72px;
   }
 
   .home-page__input-section {

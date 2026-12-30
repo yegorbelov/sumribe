@@ -1,31 +1,32 @@
-import { useMemo, useState } from 'react';
-import type { MeetingSummary, MeetingTask } from '@/api/summarize';
+import { useMemo, useRef, useState } from 'react';
+import type { MeetingSummary } from '@/api/summarize';
 
 export const UNASSIGNED_ASSIGNEE = '';
 
-function keyOf(task: MeetingTask) {
-  return task.assignee ?? UNASSIGNED_ASSIGNEE;
-}
-
-export function useAssigneeFilter(result: MeetingSummary | null) {
-  const [selectionFor, setSelectionFor] = useState<MeetingSummary | null>(
-    null,
-  );
+export function useAssigneeFilter(
+  result: MeetingSummary | null,
+  resetToken: number,
+  initialSelection: string[] | null = null,
+) {
+  const [resetFor, setResetFor] = useState<number | null>(null);
+  const initialRef = useRef(initialSelection);
   const [selectedAssignees, setSelectedAssignees] = useState<Set<string>>(
-    () => new Set(),
+    () => new Set(initialSelection ?? []),
   );
+
+  const tasks = result?.tasks ?? [];
 
   const allAssignees = useMemo(() => {
     const names = new Set<string>();
-    for (const task of result?.tasks ?? []) {
+    for (const task of tasks) {
       if (task.assignee) names.add(task.assignee);
     }
     return [...names];
-  }, [result]);
+  }, [tasks]);
 
   const hasUnassigned = useMemo(
-    () => (result?.tasks ?? []).some((task) => !task.assignee),
-    [result],
+    () => tasks.some((task) => !task.assignee),
+    [tasks],
   );
 
   const allKeys = useMemo(
@@ -34,9 +35,13 @@ export function useAssigneeFilter(result: MeetingSummary | null) {
     [allAssignees, hasUnassigned],
   );
 
-  if (result !== selectionFor) {
-    setSelectionFor(result);
-    setSelectedAssignees(new Set((result?.tasks ?? []).map(keyOf)));
+  if (resetToken !== resetFor) {
+    setResetFor(resetToken);
+    const preset = initialRef.current;
+    initialRef.current = null;
+    setSelectedAssignees(
+      new Set(preset ? preset.filter((key) => allKeys.includes(key)) : allKeys),
+    );
   }
 
   const toggleAssignee = (name: string) => {

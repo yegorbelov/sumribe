@@ -84,7 +84,7 @@
 }
 
 body {
-  min-width: 320px;
+  overflow-x: hidden;
   min-height: 100vh;
 }
 button,
@@ -113,4 +113,8 @@ h3 {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+svg {
+  flex-shrink: 0;
 }
