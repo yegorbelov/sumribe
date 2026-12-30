@@ -71,6 +71,12 @@ export function TimeGridView({
                 scope='col'
                 data-day={date.getDate()}
                 aria-current={isToday ? 'date' : undefined}
+                className={[
+                  styles['calendar__table__cell'],
+                  styles['calendar__table__cell--header'],
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 <div className={styles['calendar__table__date-header']}>
                   <time

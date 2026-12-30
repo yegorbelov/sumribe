@@ -236,6 +236,8 @@
   z-index: 3;
   height: 56px;
   background: var(--grid-header);
+  font: var(--regular);
+  font-weight: 700;
 }
 
 .calendar__table__cell--corner,
@@ -245,7 +247,7 @@
   background: var(--grid-header);
   text-align: center;
   font: var(--regular);
-  border-left: 1px solid var(--grid-edge);
+  border-left: 0.5px solid var(--grid-edge);
 }
 
 .calendar__table__cell--corner {
@@ -462,7 +464,7 @@
   justify-content: center;
   gap: 4px;
   padding: 6px;
-  border-bottom: 1px solid var(--grid-edge);
+  border-bottom: 0.5px solid var(--grid-edge);
 }
 
 .view-switch__button {
@@ -478,7 +480,7 @@
 .month-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-top: 1px solid var(--grid-edge);
+  border-left: 0.5px solid var(--grid-edge);
   min-height: 100%;
   min-width: 980px;
 }
@@ -486,14 +488,17 @@
 .month-grid__weekday,
 .month-grid__day,
 .month-grid__blank-day {
-  border-right: 1px solid var(--grid-edge);
-  border-bottom: 1px solid var(--grid-edge);
+  border-right: 0.5px solid var(--grid-edge);
+  border-bottom: 0.5px solid var(--grid-edge);
 }
 
 .month-grid__weekday {
   text-align: center;
   padding: 8px;
   background: var(--grid-header);
+  font: var(--regular);
+  font-weight: 700;
+  color: #555b65;
 }
 
 .month-grid__day {
