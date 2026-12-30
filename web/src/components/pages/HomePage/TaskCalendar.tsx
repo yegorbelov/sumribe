@@ -316,7 +316,7 @@ export function TaskCalendar({
   const assigneeFilterCount = assignees.length + (hasUnassigned ? 1 : 0);
   const assigneePanelOpen = assigneeSidebarOpen && assigneeFilterCount > 0;
 
-  async function onExport() {
+  function onExport() {
     const events = visibleEntries.flatMap(({ id, task }) => {
       const slot = slotOf(task);
       return slot.day
@@ -332,13 +332,8 @@ export function TaskCalendar({
         : [];
     });
     if (!events.length) return;
-    const result = await exportCalendar(buildCalendar(events, calendarId));
-    if (result !== 'cancelled')
-      setAnnouncement(
-        result === 'shared'
-          ? 'Календарь передан в меню обмена'
-          : 'Файл календаря скачан',
-      );
+    exportCalendar(buildCalendar(events, calendarId));
+    setAnnouncement('Файл календаря скачан');
   }
 
   return (

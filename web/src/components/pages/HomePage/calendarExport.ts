@@ -1,4 +1,4 @@
-import { taskTime } from './calendarHelpers';
+import { dateKey, taskTime } from './calendarHelpers';
 
 export type CalendarEvent = {
   id: number;
@@ -56,16 +56,10 @@ export function buildCalendar(events: CalendarEvent[], calendarId: string, now =
   return lines.map(foldLine).join('\r\n') + '\r\n';
 }
 
-export async function exportCalendar(content: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const file = new File([content], 'sumribe-calendar.ics', { type: 'text/calendar' });
-  if (typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return 'shared';
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return 'cancelled';
-    }
-  }
+export function exportCalendar(content: string) {
+  const file = new File([content], `sumribe-calendar-${dateKey(new Date())}.ics`, {
+    type: 'text/calendar',
+  });
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
@@ -73,6 +67,5 @@ export async function exportCalendar(content: string): Promise<'shared' | 'downl
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return 'downloaded';
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
