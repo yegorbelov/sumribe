@@ -19,7 +19,10 @@ import { readMeetingFile } from '@/utils/meetingFile';
 import ReactMarkdown from 'react-markdown';
 import { Check, Copy, FileText, ListCollapse } from 'lucide-react';
 import { TaskCalendar } from './TaskCalendar';
-import { useAssigneeFilter } from './useAssigneeFilter';
+import {
+  UNASSIGNED_ASSIGNEE,
+  useAssigneeFilter,
+} from './useAssigneeFilter';
 import { MEETING_EXAMPLE } from './meetingExample';
 import styles from './HomePage.module.scss';
 import { Hero } from './Hero/Hero';
@@ -48,8 +51,13 @@ export default function HomePage() {
     [],
   );
 
-  const { allAssignees, selectedAssignees, toggleAssignee, toggleAll } =
-    useAssigneeFilter(result);
+  const {
+    allAssignees,
+    hasUnassigned,
+    selectedAssignees,
+    toggleAssignee,
+    toggleAll,
+  } = useAssigneeFilter(result);
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -130,8 +138,8 @@ export default function HomePage() {
 
   const filteredTasks = useMemo(
     () =>
-      (result?.tasks ?? []).filter(
-        (task) => !task.assignee || selectedAssignees.has(task.assignee),
+      (result?.tasks ?? []).filter((task) =>
+        selectedAssignees.has(task.assignee ?? UNASSIGNED_ASSIGNEE),
       ),
     [result, selectedAssignees],
   );
@@ -195,7 +203,7 @@ export default function HomePage() {
               ) : (
                 <>
                   <ListCollapse
-                    className={styles['home-page__submit__icon']}
+                    className={styles['home-page__submit-icon']}
                     size={22}
                     strokeWidth={1.8}
                     aria-hidden='true'
@@ -240,6 +248,7 @@ export default function HomePage() {
                   key={JSON.stringify(result.tasks)}
                   tasks={filteredTasks}
                   assignees={allAssignees}
+                  hasUnassigned={hasUnassigned}
                   selectedAssignees={selectedAssignees}
                   onToggleAssignee={toggleAssignee}
                   onToggleAllAssignees={toggleAll}

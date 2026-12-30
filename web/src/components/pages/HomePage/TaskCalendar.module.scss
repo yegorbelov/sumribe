@@ -14,7 +14,7 @@
   flex: none;
 }
 
-.calendar__toolbar {
+.calendar-toolbar {
   position: relative;
   display: flex;
   align-items: center;
@@ -23,7 +23,7 @@
   padding: 6px 12px;
 }
 
-.calendar__toolbar__navigation {
+.calendar-toolbar__navigation {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,11 +31,11 @@
   font: var(--regular);
 }
 
-.calendar__toolbar__navigation-title {
+.calendar-toolbar__navigation-title {
   text-transform: capitalize;
 }
 
-.calendar__toolbar__panels {
+.calendar-toolbar__panels {
   position: absolute;
   left: 16px;
   display: flex;
@@ -44,8 +44,8 @@
   gap: 8px;
 }
 
-.calendar__toolbar__panel-toggle,
-.calendar__toolbar__export-button {
+.calendar-toolbar__panel-toggle,
+.calendar-toolbar__export-button {
   border: 1px solid var(--grid-edge);
   font: var(--small);
 
@@ -54,11 +54,11 @@
   }
 }
 
-.calendar__toolbar__panel-toggle[aria-expanded='true'] {
+.calendar-toolbar__panel-toggle[aria-expanded='true'] {
   background: var(--color-surface);
 }
 
-.calendar__toolbar__export-button {
+.calendar-toolbar__export-button {
   position: absolute;
   right: 16px;
 }
@@ -218,19 +218,19 @@
   }
 }
 
-.calendar__table {
+.calendar-table {
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   color: inherit;
 }
 
-.calendar__table__cell {
+.calendar-table__cell {
   border-right: 0.5px solid var(--grid-edge);
   border-bottom: 0.5px solid var(--grid-edge);
 }
 
-.calendar__table__cell--header {
+.calendar-table__cell--header {
   position: sticky;
   top: 0;
   z-index: 3;
@@ -240,8 +240,8 @@
   font-weight: 700;
 }
 
-.calendar__table__cell--corner,
-.calendar__table__cell--time-header {
+.calendar-table__cell--corner,
+.calendar-table__cell--time-header {
   position: sticky;
   left: 0;
   background: var(--grid-header);
@@ -250,42 +250,42 @@
   border-left: 0.5px solid var(--grid-edge);
 }
 
-.calendar__table__cell--corner {
+.calendar-table__cell--corner {
   z-index: 4;
 }
 
-.calendar__table__cell--time-header {
+.calendar-table__cell--time-header {
   z-index: 2;
 }
 
-.calendar__table__cell--body {
+.calendar-table__cell--body {
   height: 48px;
   padding: 8px;
   vertical-align: top;
   transition: background-color 0.15s ease;
 }
 
-.calendar__table__cell--drop-target {
+.calendar-table__cell--drop-target {
   background: #dce8f6;
 }
 
-.calendar__table__date-header {
+.calendar-table__date-header {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 12px;
 }
 
-.calendar__table__date-header__weekday {
+.calendar-table__date-header-weekday {
   color: #555b65;
   text-transform: capitalize;
 }
 
-.calendar__table__date-header__time {
+.calendar-table__date-header-time {
   font: inherit;
 }
 
-.calendar__table__date-header__time--today {
+.calendar-table__date-header-time--today {
   padding: 2px 8px;
   background: var(--color-accent);
   color: var(--color-surface);
@@ -530,22 +530,22 @@
 }
 
 @media (max-width: 759px) {
-  .calendar__toolbar {
+  .calendar-toolbar {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px;
   }
 
-  .calendar__toolbar__panels {
+  .calendar-toolbar__panels {
     position: static;
     gap: 6px;
   }
 
-  .calendar__toolbar__export-button {
+  .calendar-toolbar__export-button {
     position: static;
   }
 
-  .calendar__toolbar__navigation {
+  .calendar-toolbar__navigation {
     order: -1;
     width: 100%;
   }
@@ -609,7 +609,7 @@
   .unscheduled-sidebar__slot--open,
   .assignee-sidebar__slot,
   .assignee-sidebar__slot--open,
-  .calendar__table__cell--body {
+  .calendar-table__cell--body {
     transition: none;
   }
 

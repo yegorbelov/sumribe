@@ -6,6 +6,7 @@ import { AssigneeFilter } from '../AssigneeFilter/AssigneeFilter';
 export function AssigneeSidebar({
   open,
   assignees,
+  hasUnassigned,
   selected,
   colors,
   onToggle,
@@ -14,12 +15,14 @@ export function AssigneeSidebar({
 }: {
   open: boolean;
   assignees: string[];
+  hasUnassigned: boolean;
   selected: ReadonlySet<string>;
   colors: Map<string, string>;
   onToggle: (name: string) => void;
   onToggleAll: () => void;
   onHide: () => void;
 }) {
+  const total = assignees.length + (hasUnassigned ? 1 : 0);
   return (
     <div
       className={[
@@ -41,7 +44,7 @@ export function AssigneeSidebar({
             Исполнители
           </h3>
           <span className={styles['assignee-sidebar__count']}>
-            {selected.size} из {assignees.length}
+            {selected.size} из {total}
           </span>
           <Button
             className={[styles['icon-button'], styles['assignee-sidebar__close']]
@@ -55,6 +58,7 @@ export function AssigneeSidebar({
         </div>
         <AssigneeFilter
           assignees={assignees}
+          hasUnassigned={hasUnassigned}
           selected={selected}
           colors={colors}
           onToggle={onToggle}

@@ -15,7 +15,7 @@ import (
 
 const (
 	defaultAllowedOrigin = "http://localhost:3000"
-	maxRequestBodyBytes  = 1 << 20 // 1 МБ: хвост для 24 000 символов текста и JSON-обёртки
+	maxRequestBodyBytes  = 1 << 20
 )
 
 func allowedOrigins() []string {
@@ -70,6 +70,7 @@ func main() {
 	e.Use(middleware.BodyLimit(maxRequestBodyBytes))
 
 	e.GET("/health", echo.HandlerFunc(handler.HealthCheck))
+	e.HEAD("/health", echo.HandlerFunc(handler.HealthCheck))
 	e.POST("/summarize", echo.HandlerFunc(handler.Summarize))
 
 	port := os.Getenv("PORT")

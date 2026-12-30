@@ -1,22 +1,30 @@
 import { Check, Minus } from 'lucide-react';
+import { UNASSIGNED_ASSIGNEE } from '../useAssigneeFilter';
 import styles from './AssigneeFilter.module.scss';
 
 export function AssigneeFilter({
   assignees,
+  hasUnassigned,
   selected,
   colors,
   onToggle,
   onToggleAll,
 }: {
   assignees: string[];
+  hasUnassigned: boolean;
   selected: ReadonlySet<string>;
   colors: Map<string, string>;
   onToggle: (name: string) => void;
   onToggleAll: () => void;
 }) {
+  const total = assignees.length + (hasUnassigned ? 1 : 0);
   const allChecked =
-    assignees.length > 0 && assignees.every((name) => selected.has(name));
-  const someChecked = assignees.some((name) => selected.has(name));
+    total > 0 &&
+    assignees.every((name) => selected.has(name)) &&
+    (!hasUnassigned || selected.has(UNASSIGNED_ASSIGNEE));
+  const someChecked =
+    assignees.some((name) => selected.has(name)) ||
+    (hasUnassigned && selected.has(UNASSIGNED_ASSIGNEE));
   const indeterminate = someChecked && !allChecked;
 
   return (
@@ -28,7 +36,7 @@ export function AssigneeFilter({
         onChange={onToggleAll}
         all
       />
-      {assignees.length > 0 && (
+      {total > 0 && (
         <span
           className={styles['assignee-filter__divider']}
           aria-hidden='true'
@@ -43,6 +51,14 @@ export function AssigneeFilter({
           color={colors.get(name) ?? '#d6d6d6'}
         />
       ))}
+      {hasUnassigned && (
+        <AssigneeRow
+          label='Без исполнителя'
+          checked={selected.has(UNASSIGNED_ASSIGNEE)}
+          onChange={() => onToggle(UNASSIGNED_ASSIGNEE)}
+          color={colors.get(UNASSIGNED_ASSIGNEE) ?? '#d6d6d6'}
+        />
+      )}
     </div>
   );
 }

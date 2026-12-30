@@ -34,7 +34,7 @@ export function TimeGridView({
 }) {
   return (
     <table
-      className={styles['calendar__table']}
+      className={styles['calendar-table']}
       style={{ width: view === 'day' ? '100%' : 76 + dates.length * 300 }}
     >
       <caption className={styles['calendar__sr-only']}>
@@ -54,9 +54,9 @@ export function TimeGridView({
           <th
             scope='col'
             className={[
-              styles['calendar__table__cell'],
-              styles['calendar__table__cell--header'],
-              styles['calendar__table__cell--corner'],
+              styles['calendar-table__cell'],
+              styles['calendar-table__cell--header'],
+              styles['calendar-table__cell--corner'],
             ]
               .filter(Boolean)
               .join(' ')}
@@ -72,18 +72,18 @@ export function TimeGridView({
                 data-day={date.getDate()}
                 aria-current={isToday ? 'date' : undefined}
                 className={[
-                  styles['calendar__table__cell'],
-                  styles['calendar__table__cell--header'],
+                  styles['calendar-table__cell'],
+                  styles['calendar-table__cell--header'],
                 ]
                   .filter(Boolean)
                   .join(' ')}
               >
-                <div className={styles['calendar__table__date-header']}>
+                <div className={styles['calendar-table__date-header']}>
                   <time
                     className={[
-                      styles['calendar__table__date-header__time'],
+                      styles['calendar-table__date-header-time'],
                       isToday
-                        ? styles['calendar__table__date-header__time--today']
+                        ? styles['calendar-table__date-header-time--today']
                         : '',
                     ]
                       .filter(Boolean)
@@ -92,7 +92,7 @@ export function TimeGridView({
                   >
                     {date.getDate()}
                   </time>
-                  <span className={styles['calendar__table__date-header__weekday']}>
+                  <span className={styles['calendar-table__date-header-weekday']}>
                     {weekday.format(date)}
                   </span>
                 </div>
@@ -107,8 +107,8 @@ export function TimeGridView({
             <th
               scope='row'
               className={[
-                styles['calendar__table__cell'],
-                styles['calendar__table__cell--time-header'],
+                styles['calendar-table__cell'],
+                styles['calendar-table__cell--time-header'],
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -128,9 +128,9 @@ export function TimeGridView({
                   data-drop-day={day}
                   data-drop-time={time}
                   className={[
-                    styles['calendar__table__cell'],
-                    styles['calendar__table__cell--body'],
-                    active ? styles['calendar__table__cell--drop-target'] : '',
+                    styles['calendar-table__cell'],
+                    styles['calendar-table__cell--body'],
+                    active ? styles['calendar-table__cell--drop-target'] : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}

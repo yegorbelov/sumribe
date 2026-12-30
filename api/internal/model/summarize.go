@@ -1,4 +1,3 @@
-// api/internal/model/summarize.go
 package model
 
 type SummarizeRequest struct {

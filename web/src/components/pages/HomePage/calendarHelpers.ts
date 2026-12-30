@@ -4,7 +4,11 @@ export type { MeetingTask };
 
 export type Entry = { id: number; task: MeetingTask };
 export type Slot = { day: string | null; time: string | null };
-export type Drop = Slot & { target?: number; after: boolean; direction?: -1 | 1 };
+export type Drop = Slot & {
+  target?: number;
+  after: boolean;
+  direction?: -1 | 1;
+};
 
 export const COLORS = [
   '#f3df98',

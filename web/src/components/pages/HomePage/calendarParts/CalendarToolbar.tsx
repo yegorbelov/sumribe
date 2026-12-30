@@ -72,11 +72,11 @@ export function CalendarToolbar({
 
   return (
     <header className={styles['calendar__header']}>
-      <div className={styles['calendar__toolbar']}>
-        <div className={styles['calendar__toolbar__panels']}>
+      <div className={styles['calendar-toolbar']}>
+        <div className={styles['calendar-toolbar__panels']}>
           <Button
             ref={sidebarToggle}
-            className={styles['calendar__toolbar__panel-toggle']}
+            className={styles['calendar-toolbar__panel-toggle']}
             aria-expanded={sidebarOpen}
             aria-controls='unscheduled-sidebar'
             onClick={onToggleSidebar}
@@ -91,7 +91,7 @@ export function CalendarToolbar({
           </Button>
           {assigneeCount > 0 && (
             <Button
-              className={styles['calendar__toolbar__panel-toggle']}
+              className={styles['calendar-toolbar__panel-toggle']}
               aria-expanded={assigneeSidebarOpen}
               aria-controls='assignee-sidebar'
               onClick={onToggleAssigneeSidebar}
@@ -106,12 +106,12 @@ export function CalendarToolbar({
           )}
         </div>
         <nav
-          className={styles['calendar__toolbar__navigation']}
+          className={styles['calendar-toolbar__navigation']}
           aria-label='Навигация по календарю'
         >
           {monthButton(-1)}
           <span
-            className={styles['calendar__toolbar__navigation-title']}
+            className={styles['calendar-toolbar__navigation-title']}
             aria-live='polite'
           >
             {formatTitle(month, view)}
@@ -119,7 +119,7 @@ export function CalendarToolbar({
           {monthButton(1)}
         </nav>
         <Button
-          className={styles['calendar__toolbar__export-button']}
+          className={styles['calendar-toolbar__export-button']}
           disabled={!canExport}
           onClick={onExport}
         >

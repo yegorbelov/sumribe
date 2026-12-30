@@ -38,12 +38,14 @@ function isNarrowScreen() {
 export function TaskCalendar({
   tasks,
   assignees,
+  hasUnassigned,
   selectedAssignees,
   onToggleAssignee,
   onToggleAllAssignees,
 }: {
   tasks: MeetingTask[];
   assignees: string[];
+  hasUnassigned: boolean;
   selectedAssignees: ReadonlySet<string>;
   onToggleAssignee: (name: string) => void;
   onToggleAllAssignees: () => void;
@@ -306,7 +308,8 @@ export function TaskCalendar({
     preview && entries.find((entry) => entry.id === preview.id);
 
   const canExport = entries.some(({ task }) => taskDate(task));
-  const assigneePanelOpen = assigneeSidebarOpen && assignees.length > 0;
+  const assigneeFilterCount = assignees.length + (hasUnassigned ? 1 : 0);
+  const assigneePanelOpen = assigneeSidebarOpen && assigneeFilterCount > 0;
 
   async function onExport() {
     const events = entries.flatMap(({ id, task }) => {
@@ -350,7 +353,7 @@ export function TaskCalendar({
         sidebarToggle={sidebarToggle}
         assigneeSidebarOpen={assigneeSidebarOpen}
         onToggleAssigneeSidebar={toggleAssigneeSidebar}
-        assigneeCount={assignees.length}
+        assigneeCount={assigneeFilterCount}
         unscheduledCount={unscheduled.length}
         month={month}
         view={view}
@@ -391,6 +394,7 @@ export function TaskCalendar({
         <AssigneeSidebar
           open={assigneePanelOpen}
           assignees={assignees}
+          hasUnassigned={hasUnassigned}
           selected={selectedAssignees}
           colors={colors}
           onToggle={onToggleAssignee}
