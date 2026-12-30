@@ -1,44 +1,45 @@
-.wrapper {
+.textarea {
   position: relative;
   width: 100%;
   background: var(--color-surface);
   border-radius: 50px;
   overflow: hidden;
-  &:has(.textarea:focus-visible) {
+
+  &:has(.textarea__input:focus-visible) {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 2px var(--color-accent);
   }
 }
 
-.grid {
+.textarea__grid {
   display: grid;
   grid-template-rows: minmax(273px, 0fr);
   transition: grid-template-rows 0.4s ease;
 }
 
-.wrapper[data-expanded='true'] .grid {
+.textarea--expanded .textarea__grid {
   grid-template-rows: minmax(273px, 1fr);
 }
 
-.field {
+.textarea__field {
   position: relative;
   min-height: 0;
   overflow: hidden;
 }
 
-.mirror,
-.textarea {
+.textarea__mirror,
+.textarea__input {
   padding: 50px;
   font: var(--regular);
 }
 
-.mirror {
+.textarea__mirror {
   visibility: hidden;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.textarea {
+.textarea__input {
   position: absolute;
   inset: 0;
   display: block;
@@ -49,36 +50,29 @@
   background: transparent;
   color: #000;
   outline: none;
+
   &::placeholder {
     color: transparent;
   }
 }
 
-.wrapper[data-expanded='true'] .textarea {
+.textarea--expanded .textarea__input {
   overflow-y: hidden;
 }
 
-.textarea {
+.textarea--clipped .textarea__input {
   mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    black 24px,
-    black calc(100% - 24px),
-    transparent 100%
-  );
-}
-.wrapper[data-clipped='true'] .textarea {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    black 50px,
+    rgba(0, 0, 0, 0.5) 50px,
+    black 60px,
     black calc(100% - 60px),
     rgba(0, 0, 0, 0.5) calc(100% - 50px),
     transparent 100%
   );
 }
 
-.placeholder {
+.textarea__placeholder {
   position: absolute;
   top: 50px;
   left: 50px;
@@ -94,26 +88,37 @@
     filter 0.25s ease;
 }
 
-.wrapper[data-filled='true'] .placeholder {
+.textarea--filled .textarea__placeholder {
   opacity: 0;
   transform: translateY(-10px);
   filter: blur(3px);
 }
 
-.pasteButton {
+.textarea__empty-actions {
   position: absolute;
   z-index: 2;
   left: 50px;
   top: 40%;
-  transform: translate(0%, -50%);
+  transform: translateY(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.textarea__action {
   display: grid;
   place-items: center;
   background-color: var(--color-bg);
   border: 0;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: #e4e7ec;
+  }
 }
 
-.uploadButton {
+.textarea__upload-button {
   position: absolute;
   z-index: 2;
   right: 14px;
@@ -130,6 +135,7 @@
   transition:
     background 0.2s ease,
     color 0.2s ease;
+
   &:hover,
   &:focus-visible {
     background: #d7d9dd;
@@ -137,84 +143,47 @@
   }
 }
 
-.toggleArea {
+.textarea__toggle-area {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
+  padding: 6px;
   display: flex;
   justify-content: center;
   pointer-events: none;
-
-  button {
-    pointer-events: auto;
-    border: 0;
-    background: transparent;
-    color: #000;
-    font:
-      600 18px/1.5 'Manrope',
-      sans-serif;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
 }
 
-.wrapper[data-expanded='true'] .uploadButton {
-  position: absolute;
-  z-index: 2;
-  right: 14px;
-  bottom: 8px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+.textarea__toggle-button {
+  pointer-events: auto;
+  padding: 4px 10px;
   border: 0;
-  border-radius: 50%;
   background: transparent;
-  color: #646970;
+  color: #000;
+  font:
+    600 18px/1.5 'Manrope',
+    sans-serif;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-  &:hover,
-  &:focus-visible {
-    background: #d7d9dd;
-    color: var(--color-accent);
-  }
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
 }
 
-.toggleArea {
-  button {
-    flex-direction: row;
-    gap: 6px;
-  }
-}
-
-.chevron {
+.textarea__chevron {
   transform: rotate(0deg);
   transition: transform 0.4s ease;
+}
 
-  &--up {
-    transform: rotate(180deg);
-  }
+.textarea__chevron--up {
+  transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grid,
-  .placeholder,
-  .uploadButton {
+  .textarea__grid,
+  .textarea__placeholder,
+  .textarea__upload-button,
+  .textarea__action {
     transition: none;
-  }
-}
-
-.toggleArea {
-  padding: 6px;
-  position: absolute;
-  .toggleButton {
-    padding: 4px 10px;
-    flex-direction: row;
-    gap: 6px;
   }
 }

@@ -16,24 +16,35 @@ export default function Checkbox({
   disabled,
   className,
 }: CheckboxProps) {
+  const modifierClasses = [
+    styles.checkbox,
+    checked && styles['checkbox--checked'],
+    disabled && styles['checkbox--disabled'],
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <label
-      className={`${styles.checkbox} ${className ?? ''}`}
-      data-checked={checked}
-      data-disabled={disabled}
-    >
+    <label className={modifierClasses}>
       <input
+        className={styles['checkbox__input']}
         type='checkbox'
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         disabled={disabled}
       />
-      <span className={styles.box}>
+      <span className={styles['checkbox__box']}>
         {checked && (
-          <Check size={12} strokeWidth={2} aria-hidden='true' />
+          <Check
+            className={styles['checkbox__check']}
+            size={12}
+            strokeWidth={2}
+            aria-hidden='true'
+          />
         )}
       </span>
-      <span className={styles.text}>{label}</span>
+      <span className={styles['checkbox__text']}>{label}</span>
     </label>
   );
 }

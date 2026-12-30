@@ -20,17 +20,21 @@ export default function Toast({
   }, [messages, onDismiss]);
 
   return (
-    <div className={styles.stack}>
+    <div className={styles['toast-stack']}>
       {messages.map(({ id, type, text }) => (
         <div
           key={id}
-          className={styles.toast + ' ' + styles[type]}
+          className={[styles.toast, styles[`toast--${type}`]].join(' ')}
           role={type === 'error' ? 'alert' : 'status'}
         >
-          {type === 'error' ? <AlertCircle size={21} /> : <Info size={21} />}
-          <span>{text}</span>
+          {type === 'error' ? (
+            <AlertCircle className={styles['toast__icon']} size={21} />
+          ) : (
+            <Info className={styles['toast__icon']} size={21} />
+          )}
+          <span className={styles['toast__text']}>{text}</span>
           <Button
-            className={styles.close}
+            className={styles['toast__close']}
             aria-label='Закрыть уведомление'
             onClick={() => onDismiss(id)}
           >

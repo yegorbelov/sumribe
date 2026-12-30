@@ -8,7 +8,7 @@
   padding: 10px 0;
 }
 
-.logo {
+.header__logo {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -21,17 +21,17 @@
   cursor: pointer;
 }
 
-.mark {
+.header__mark {
   height: 4rem;
 }
 
-.name {
+.header__name {
   font-size: 3rem;
   line-height: 1;
   text-box: trim-both cap alphabetic;
 }
 
-.tagline {
+.header__tagline {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1rem;

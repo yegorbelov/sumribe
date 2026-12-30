@@ -9,6 +9,7 @@ type TextareaProps = {
   placeholder: string;
   onUpload: () => void;
   onPaste: () => Promise<void>;
+  onExample?: () => void;
 };
 
 export default function Textarea({
@@ -17,6 +18,7 @@ export default function Textarea({
   placeholder,
   onUpload,
   onPaste,
+  onExample,
 }: TextareaProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const mirror = useRef<HTMLDivElement>(null);
@@ -37,22 +39,26 @@ export default function Textarea({
     if (expanded && ref.current) ref.current.scrollTop = 0;
   }, [expanded]);
 
+  const stateClassName = [
+    styles.textarea,
+    value && styles['textarea--filled'],
+    overflow && !expanded && styles['textarea--clipped'],
+    expanded && styles['textarea--expanded'],
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div
-      className={styles.wrapper}
-      data-filled={Boolean(value)}
-      data-clipped={overflow && !expanded}
-      data-expanded={expanded}
-    >
-      <div className={styles.grid}>
-        <div className={styles.field}>
-          <div ref={mirror} className={styles.mirror} aria-hidden='true'>
+    <div className={stateClassName}>
+      <div className={styles['textarea__grid']}>
+        <div className={styles['textarea__field']}>
+          <div ref={mirror} className={styles['textarea__mirror']} aria-hidden='true'>
             {value}
             {'\u200b'}
           </div>
           <textarea
             ref={ref}
-            className={styles.textarea}
+            className={styles['textarea__input']}
             aria-label={placeholder}
             value={value}
             onChange={(event) => {
@@ -63,36 +69,51 @@ export default function Textarea({
         </div>
       </div>
       {!value && (
-        <Button
-          className={styles.pasteButton}
-          onClick={onPaste}
-          aria-label='Загрузить файл TXT или CSV'
-          title='Загрузить TXT / CSV'
-        >
-          Вставить
-        </Button>
+        <div className={styles['textarea__empty-actions']}>
+          <Button
+            className={styles['textarea__action']}
+            onClick={onPaste}
+            title='Вставить текст из буфера обмена'
+          >
+            Вставить
+          </Button>
+          {onExample && (
+            <Button
+              className={styles['textarea__action']}
+              onClick={onExample}
+              title='Заполнить примером встречи'
+            >
+              Пример
+            </Button>
+          )}
+        </div>
       )}
       <Button
-        className={styles.uploadButton}
+        className={styles['textarea__upload-button']}
         onClick={onUpload}
         aria-label='Загрузить файл TXT или CSV'
         title='Загрузить TXT / CSV'
       >
         <Paperclip size={18} strokeWidth={1.8} aria-hidden='true' />
       </Button>
-      <span className={styles.placeholder} aria-hidden='true'>
+      <span className={styles['textarea__placeholder']} aria-hidden='true'>
         {placeholder}
       </span>
       {(overflow || expanded) && (
-        <div className={styles.toggleArea}>
+        <div className={styles['textarea__toggle-area']}>
           <Button
-            className={styles.toggleButton}
+            className={styles['textarea__toggle-button']}
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
             {expanded ? 'Свернуть' : 'Раскрыть'}{' '}
             <ChevronDown
-              className={`${styles['chevron']} ${expanded ? styles['chevron--up'] : ''}`}
+              className={[
+                styles['textarea__chevron'],
+                expanded ? styles['textarea__chevron--up'] : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               size={24}
               strokeWidth={1.8}
               aria-hidden='true'

@@ -5,20 +5,23 @@ import Textarea from '@/components/ui/Textarea/Textarea';
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ChangeEvent,
 } from 'react';
 import { readMeetingFile } from '@/utils/meetingFile';
 import ReactMarkdown from 'react-markdown';
-import { FileText, ListCollapse } from 'lucide-react';
+import { Check, Copy, FileText, ListCollapse } from 'lucide-react';
 import { TaskCalendar, type MeetingTask } from './TaskCalendar';
-import Checkbox from '@/components/ui/Checkbox/Checkbox';
+import { useAssigneeFilter } from './useAssigneeFilter';
+import { MEETING_EXAMPLE } from './meetingExample';
 import styles from './HomePage.module.scss';
 import { Hero } from './Hero/Hero';
 
 type MeetingSummary = { summary: string; tasks: MeetingTask[] };
+
+const MIN_LENGTH = 40;
+const MAX_LENGTH = 24000;
 
 export default function HomePage() {
   const [text, setText] = useState('');
@@ -33,30 +36,19 @@ export default function HomePage() {
   }, []);
   const [result, setResult] = useState<MeetingSummary | null>(null);
   const [loading, setLoading] = useState(false);
+  const [summaryCopied, setSummaryCopied] = useState(false);
+  const copyTimer = useRef<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [selectedAssignees, setSelectedAssignees] = useState<Set<string>>(
-    new Set(),
-  );
-  const allAssignees = useMemo(
-    () =>
-      [
-        ...new Set(
-          (result?.tasks ?? []).map((task) => task.assignee).filter(Boolean),
-        ),
-      ],
-    [result],
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    },
+    [],
   );
 
-  useEffect(() => {
-    if (result?.tasks?.length) {
-      const assignees = [
-        ...new Set(result.tasks.map((task) => task.assignee).filter(Boolean)),
-      ];
-      setSelectedAssignees(new Set(assignees));
-    } else if (!result) {
-      setSelectedAssignees(new Set());
-    }
-  }, [result]);
+  const { allAssignees, selectedAssignees, toggleAssignee, toggleAll } =
+    useAssigneeFilter(result);
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -81,21 +73,43 @@ export default function HomePage() {
       notify('error', 'Вставьте текст встречи');
       return;
     }
-    if (text.length < 40) {
+    if (text.length < MIN_LENGTH) {
       notify('error', 'Текст слишком короткий. Минимум 40 символов.');
       return;
     }
-    if (text.length > 24000) {
+    if (text.length > MAX_LENGTH) {
       notify('error', 'Текст слишком длинный. Максимум 24 000 символов.');
       return;
     }
+    setSummaryCopied(false);
     setLoading(true);
     try {
       setResult(await summarize(text));
     } catch {
-      notify('error', 'Не удалось обработать встречу. Попробуйте ещё раз.');
+      notify(
+        'error',
+        'Не удалось обработать встречу. Попробуйте ещё раз.',
+      );
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCopySummary = async () => {
+    if (!result?.summary) return;
+    try {
+      await navigator.clipboard.writeText(result.summary);
+      setSummaryCopied(true);
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(
+        () => setSummaryCopied(false),
+        2000,
+      );
+    } catch {
+      notify(
+        'error',
+        'Не удалось скопировать резюме. Проверьте разрешение браузера.',
+      );
     }
   };
 
@@ -111,115 +125,131 @@ export default function HomePage() {
     }
   };
 
-  const toggleAssignee = (name: string) => {
-    setSelectedAssignees((prev) => {
-      const next = new Set(prev);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
-      return next;
-    });
-  };
-
-  const toggleAll = () => {
-    setSelectedAssignees((prev) => {
-      if (prev.size === allAssignees.length && allAssignees.length > 0) {
-        return new Set();
-      }
-      return new Set(allAssignees);
-    });
-  };
-
   const filteredTasks = (result?.tasks ?? []).filter(
     (task) => !task.assignee || selectedAssignees.has(task.assignee),
   );
 
+  const tooShort = text.length > 0 && text.length < MIN_LENGTH;
+  const tooLong = text.length > MAX_LENGTH;
+  const counterClassName = [
+    styles['home-page__char-counter'],
+    tooLong ? styles['home-page__char-counter--invalid'] : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const hasResult = Boolean(result?.tasks?.length);
+
   return (
-    <main className={styles.homepage}>
-      <Hero pending={loading} />
+    <main className={styles['home-page']}>
       <Toast messages={messages} onDismiss={dismiss} />
-      <section className={styles.inputSection} aria-label='Текст встречи'>
-        <input
-          ref={fileInput}
-          type='file'
-          accept='.txt,.csv,text/plain,text/csv'
-          hidden
-          onChange={handleFile}
-        />
-        <Textarea
-          placeholder='Вставьте текст встречи сюда'
-          value={text}
-          onChange={setText}
-          onUpload={() => fileInput.current?.click()}
-          onPaste={handlePaste}
-        />
-        <span
-          className={`${styles.charCounter} ${
-            text.length > 0 && (text.length < 40 || text.length > 24000)
-              ? styles.charCounterInvalid
-              : ''
-          }`}
-        >
-          {text.length} / 24 000 символов
-        </span>
-        <Button
-          onClick={handleSubmit}
-          disabled={loading || !text.trim() || text.length < 40 || text.length > 24000}
-          aria-label={loading ? 'Обработка встречи' : 'Сжать'}
-          className={styles.submit}
-        >
-          {loading ? (
-            <span className={styles.loader} aria-label='Обработка' />
-          ) : (
-            <>
-              <ListCollapse size={22} strokeWidth={1.8} aria-hidden='true' />{' '}
-              Сжать
-            </>
-          )}
-        </Button>
-      </section>
-      {result && (
-        <>
-          <section className={styles.summarySection}>
-            <h2 className={styles.summaryTitle}>
-              <FileText size={28} strokeWidth={1.8} aria-hidden='true' />{' '}
-              Краткое резюме встречи
-            </h2>
-            <div className={styles.markdown}>
-              <ReactMarkdown>{result.summary || ''}</ReactMarkdown>
-              {!result.tasks?.length && <p>На встрече не обсуждали задачи.</p>}
-            </div>
+      <div className={styles['home-page__layout']}>
+        <div className={styles['home-page__main']}>
+          <Hero pending={loading} />
+          <section
+            className={styles['home-page__input-section']}
+            aria-label='Текст встречи'
+          >
+            <input
+              ref={fileInput}
+              type='file'
+              accept='.txt,.csv,text/plain,text/csv'
+              hidden
+              onChange={handleFile}
+            />
+            <Textarea
+              placeholder='Вставьте текст встречи сюда'
+              value={text}
+              onChange={setText}
+              onUpload={() => fileInput.current?.click()}
+              onPaste={handlePaste}
+              onExample={() => setText(MEETING_EXAMPLE)}
+            />
+            {(tooShort || tooLong) && (
+              <span className={counterClassName} aria-live='polite'>
+                {tooLong
+                  ? `${text.length.toLocaleString('ru-RU')} / ${MAX_LENGTH.toLocaleString('ru-RU')} символов`
+                  : `Минимум ${MIN_LENGTH} символов`}
+              </span>
+            )}
+            <Button
+              onClick={handleSubmit}
+              disabled={
+                loading ||
+                !text.trim() ||
+                text.length < MIN_LENGTH ||
+                text.length > MAX_LENGTH
+              }
+              aria-label={loading ? 'Обработка встречи' : 'Сжать'}
+              className={styles['home-page__submit']}
+            >
+              {loading ? (
+                <span className={styles['home-page__loader']} aria-label='Обработка' />
+              ) : (
+                <>
+                  <ListCollapse
+                    className={styles['home-page__submit__icon']}
+                    size={22}
+                    strokeWidth={1.8}
+                    aria-hidden='true'
+                  />{' '}
+                  Сжать
+                </>
+              )}
+            </Button>
           </section>
-          {result?.tasks?.length !== 0 && (
+          {result && (
             <>
-              <section className={styles.assigneeFilter}>
-                <span className={styles.assigneeFilterLabel}>
-                  Показывать в календаре:
-                </span>
-                <Checkbox
-                  checked={
-                    selectedAssignees.size === allAssignees.length &&
-                    allAssignees.length > 0
-                  }
-                  onChange={toggleAll}
-                  label='Все'
-                />
-                {allAssignees.map((name) => (
-                  <Checkbox
-                    key={name}
-                    checked={selectedAssignees.has(name)}
-                    onChange={() => toggleAssignee(name)}
-                    label={name}
-                  />
-                ))}
+              <section className={styles['home-page__summary-section']}>
+                <h2 className={styles['home-page__summary-title']}>
+                  <FileText size={28} strokeWidth={1.8} aria-hidden='true' />{' '}
+                  Краткое резюме встречи
+                  {result.summary.trim() && (
+                    <button
+                      type='button'
+                      className={[
+                        styles['home-page__copy'],
+                        summaryCopied ? styles['home-page__copy--done'] : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onClick={handleCopySummary}
+                      aria-label={
+                        summaryCopied
+                          ? 'Резюме скопировано'
+                          : 'Скопировать резюме'
+                      }
+                      title={summaryCopied ? 'Скопировано' : 'Скопировать резюме'}
+                    >
+                      {summaryCopied ? (
+                        <Check size={20} strokeWidth={2.2} aria-hidden='true' />
+                      ) : (
+                        <Copy size={20} strokeWidth={1.8} aria-hidden='true' />
+                      )}
+                    </button>
+                  )}
+                </h2>
+                <div className={styles['home-page__markdown']}>
+                  <ReactMarkdown>{result.summary || ''}</ReactMarkdown>
+                  {!result.tasks?.length && (
+                    <p>На встрече не обсуждали задачи.</p>
+                  )}
+                </div>
               </section>
-              <TaskCalendar
-                key={JSON.stringify(result.tasks)}
-                tasks={filteredTasks}
-              />
+              {hasResult && (
+                <TaskCalendar
+                  key={JSON.stringify(result.tasks)}
+                  tasks={filteredTasks}
+                  assignees={allAssignees}
+                  selectedAssignees={selectedAssignees}
+                  onToggleAssignee={toggleAssignee}
+                  onToggleAllAssignees={toggleAll}
+                />
+              )}
             </>
           )}
-        </>
-      )}
+        </div>
+      </div>
     </main>
   );
 }
