@@ -1,16 +1,16 @@
-import { useMemo } from 'react';
 import { Check, Minus } from 'lucide-react';
-import { COLORS } from '../calendarHelpers';
 import styles from './AssigneeFilter.module.scss';
 
 export function AssigneeFilter({
   assignees,
   selected,
+  colors,
   onToggle,
   onToggleAll,
 }: {
   assignees: string[];
   selected: ReadonlySet<string>;
+  colors: Map<string, string>;
   onToggle: (name: string) => void;
   onToggleAll: () => void;
 }) {
@@ -18,16 +18,6 @@ export function AssigneeFilter({
     assignees.length > 0 && assignees.every((name) => selected.has(name));
   const someChecked = assignees.some((name) => selected.has(name));
   const indeterminate = someChecked && !allChecked;
-
-  const colorFor = useMemo(() => {
-    const map = new Map<string, string>();
-    for (let i = 0; i < assignees.length; i++) {
-      const name = assignees[i];
-      if (!name) continue;
-      map.set(name, COLORS[i % COLORS.length]!);
-    }
-    return map;
-  }, [assignees]);
 
   return (
     <div className={styles['assignee-filter']}>
@@ -50,7 +40,7 @@ export function AssigneeFilter({
           label={name}
           checked={selected.has(name)}
           onChange={() => onToggle(name)}
-          color={colorFor.get(name) ?? '#d6d6d6'}
+          color={colors.get(name) ?? '#d6d6d6'}
         />
       ))}
     </div>

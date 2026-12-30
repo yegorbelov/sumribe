@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { MeetingSummary } from './MeetingSummarySection';
-import type { MeetingTask } from './calendarHelpers';
+import type { MeetingSummary, MeetingTask } from '@/api/summarize';
 
 export function useAssigneeFilter(result: MeetingSummary | null) {
   const [selectionFor, setSelectionFor] = useState<MeetingSummary | null>(

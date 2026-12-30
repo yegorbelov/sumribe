@@ -5,16 +5,6 @@ $sm: 40rem;
   animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.hero__logo {
-  width: 4rem;
-  height: 4rem;
-  color: var(--color-ink);
-}
-
-.hero__logo--settling {
-  animation: hero-settling 1.2s ease-in-out infinite;
-}
-
 .hero__title {
   margin: 1.5rem 0 0;
   max-width: 40rem;
@@ -55,14 +45,4 @@ $sm: 40rem;
   }
 }
 
-@keyframes hero-settling {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(0.96);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
+

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 	"unicode/utf8"
@@ -53,8 +54,9 @@ func Summarize(c *echo.Context) error {
 
 	result, err := service.Summarize(c.Request().Context(), req.Text)
 	if err != nil {
+		log.Printf("summarize failed: %v", err)
 		return c.JSON(http.StatusInternalServerError, map[string]string{
-			"message": err.Error(),
+			"message": "Не удалось обработать встречу. Попробуйте ещё раз.",
 		})
 	}
 

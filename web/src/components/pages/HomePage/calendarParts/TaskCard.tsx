@@ -76,7 +76,7 @@ export function TaskCard({
           <div className={styles['task-card__actions']}>
             <Button
               className={iconClassName}
-              aria-disabled={index <= 0}
+              disabled={index <= 0}
               onClick={() => onShift?.(id, slot, siblings, -1)}
               aria-label={'Выше: ' + task.title}
               title='Выше'
@@ -85,7 +85,7 @@ export function TaskCard({
             </Button>
             <Button
               className={iconClassName}
-              aria-disabled={index >= siblings.length - 1}
+              disabled={index >= siblings.length - 1}
               onClick={() => onShift?.(id, slot, siblings, 1)}
               aria-label={'Ниже: ' + task.title}
               title='Ниже'

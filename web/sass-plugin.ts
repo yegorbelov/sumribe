@@ -13,18 +13,6 @@ function makeClassName(filePath: string, localName: string) {
   return `${localName}_${(hash >>> 0).toString(36)}`;
 }
 
-function installStyle(id: string, css: string) {
-  let style = document.querySelector<HTMLStyleElement>(`style[data-bun-sass="${id}"]`);
-
-  if (!style) {
-    style = document.createElement("style");
-    style.dataset.bunSass = id;
-    document.head.append(style);
-  }
-
-  style.textContent = css;
-}
-
 const sassPlugin: BunPlugin = {
   name: "sass-and-css-modules",
   setup(build) {

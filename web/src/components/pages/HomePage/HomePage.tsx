@@ -1,10 +1,16 @@
-import { summarize } from '@/api/summarize';
+import {
+  MAX_TEXT_LENGTH,
+  MIN_TEXT_LENGTH,
+  summarize,
+  type MeetingSummary,
+} from '@/api/summarize';
 import Button from '@/components/ui/Button/Button';
 import Toast, { type ToastMessage } from '@/components/ui/Toast/Toast';
 import Textarea from '@/components/ui/Textarea/Textarea';
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -12,16 +18,11 @@ import {
 import { readMeetingFile } from '@/utils/meetingFile';
 import ReactMarkdown from 'react-markdown';
 import { Check, Copy, FileText, ListCollapse } from 'lucide-react';
-import { TaskCalendar, type MeetingTask } from './TaskCalendar';
+import { TaskCalendar } from './TaskCalendar';
 import { useAssigneeFilter } from './useAssigneeFilter';
 import { MEETING_EXAMPLE } from './meetingExample';
 import styles from './HomePage.module.scss';
 import { Hero } from './Hero/Hero';
-
-type MeetingSummary = { summary: string; tasks: MeetingTask[] };
-
-const MIN_LENGTH = 40;
-const MAX_LENGTH = 24000;
 
 export default function HomePage() {
   const [text, setText] = useState('');
@@ -73,11 +74,11 @@ export default function HomePage() {
       notify('error', 'Вставьте текст встречи');
       return;
     }
-    if (text.length < MIN_LENGTH) {
+    if (text.length < MIN_TEXT_LENGTH) {
       notify('error', 'Текст слишком короткий. Минимум 40 символов.');
       return;
     }
-    if (text.length > MAX_LENGTH) {
+    if (text.length > MAX_TEXT_LENGTH) {
       notify('error', 'Текст слишком длинный. Максимум 24 000 символов.');
       return;
     }
@@ -85,10 +86,12 @@ export default function HomePage() {
     setLoading(true);
     try {
       setResult(await summarize(text));
-    } catch {
+    } catch (error) {
       notify(
         'error',
-        'Не удалось обработать встречу. Попробуйте ещё раз.',
+        error instanceof Error && error.message
+          ? error.message
+          : 'Не удалось обработать встречу. Попробуйте ещё раз.',
       );
     } finally {
       setLoading(false);
@@ -125,12 +128,16 @@ export default function HomePage() {
     }
   };
 
-  const filteredTasks = (result?.tasks ?? []).filter(
-    (task) => !task.assignee || selectedAssignees.has(task.assignee),
+  const filteredTasks = useMemo(
+    () =>
+      (result?.tasks ?? []).filter(
+        (task) => !task.assignee || selectedAssignees.has(task.assignee),
+      ),
+    [result, selectedAssignees],
   );
 
-  const tooShort = text.length > 0 && text.length < MIN_LENGTH;
-  const tooLong = text.length > MAX_LENGTH;
+  const tooShort = text.length > 0 && text.length < MIN_TEXT_LENGTH;
+  const tooLong = text.length > MAX_TEXT_LENGTH;
   const counterClassName = [
     styles['home-page__char-counter'],
     tooLong ? styles['home-page__char-counter--invalid'] : '',
@@ -145,7 +152,7 @@ export default function HomePage() {
       <Toast messages={messages} onDismiss={dismiss} />
       <div className={styles['home-page__layout']}>
         <div className={styles['home-page__main']}>
-          <Hero pending={loading} />
+          <Hero />
           <section
             className={styles['home-page__input-section']}
             aria-label='Текст встречи'
@@ -168,8 +175,8 @@ export default function HomePage() {
             {(tooShort || tooLong) && (
               <span className={counterClassName} aria-live='polite'>
                 {tooLong
-                  ? `${text.length.toLocaleString('ru-RU')} / ${MAX_LENGTH.toLocaleString('ru-RU')} символов`
-                  : `Минимум ${MIN_LENGTH} символов`}
+                  ? `${text.length.toLocaleString('ru-RU')} / ${MAX_TEXT_LENGTH.toLocaleString('ru-RU')} символов`
+                  : `Минимум ${MIN_TEXT_LENGTH} символов`}
               </span>
             )}
             <Button
@@ -177,8 +184,8 @@ export default function HomePage() {
               disabled={
                 loading ||
                 !text.trim() ||
-                text.length < MIN_LENGTH ||
-                text.length > MAX_LENGTH
+                text.length < MIN_TEXT_LENGTH ||
+                text.length > MAX_TEXT_LENGTH
               }
               aria-label={loading ? 'Обработка встречи' : 'Сжать'}
               className={styles['home-page__submit']}

@@ -12,7 +12,6 @@ export function Header({ onLogoClick }: HeaderProps) {
         <LogoIcon className={styles['header__mark']} />
         <span className={styles['header__name']}>sumribe</span>
       </button>
-      {/* <p className={styles['header__tagline']}>после разговора</p> */}
     </header>
   );
 }

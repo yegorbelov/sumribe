@@ -1,3 +1,5 @@
+import { taskTime } from './calendarHelpers';
+
 export type CalendarEvent = {
   id: number;
   title: string;
@@ -5,12 +7,6 @@ export type CalendarEvent = {
   date: string;
   time?: string;
 };
-
-export function taskTime(task: { deadlineTime?: string; deadline?: string }) {
-  const match = task.deadlineTime?.match(/^([01]\d|2[0-3]):([0-5]\d)$/)
-    ?? task.deadline?.match(/(?:^|[^\d])([01]?\d|2[0-3]):([0-5]\d)(?!\d)/);
-  return match ? String(Number(match[1])).padStart(2, '0') + ':' + match[2] : null;
-}
 
 function validDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

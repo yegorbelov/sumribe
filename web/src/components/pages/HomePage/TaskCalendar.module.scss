@@ -75,7 +75,7 @@
     border-color: var(--grid-edge);
   }
 
-  &[aria-disabled='true'] {
+  &:disabled {
     opacity: 0.4;
   }
 }
@@ -85,11 +85,11 @@
   height: 28px;
   border: 0;
 
-  &:hover:not([aria-disabled='true']) {
+  &:hover:not(:disabled) {
     background: #d3d5d9;
   }
 
-  &[aria-disabled='true'] {
+  &:disabled {
     opacity: 0.3;
     cursor: default;
   }

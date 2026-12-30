@@ -1,5 +1,5 @@
 import { useLayoutEffect, useEffect, useRef, useState } from 'react';
-import { buildCalendar, exportCalendar, taskTime } from './calendarExport';
+import { buildCalendar, exportCalendar } from './calendarExport';
 import Button from '../../ui/Button/Button';
 import styles from './TaskCalendar.module.scss';
 import { CalendarToolbar } from './calendarParts/CalendarToolbar';
@@ -14,9 +14,12 @@ import {
   COLORS,
   dateKey,
   parseDate,
+  sameSlot,
   shortDate,
   slotOf,
   taskDate,
+  taskTime,
+  withSlot,
   type Drop,
   type Entry,
   type MeetingTask,
@@ -24,20 +27,6 @@ import {
 } from './calendarHelpers';
 
 export type { MeetingTask };
-
-function sameSlot(a: Slot, b: Slot) {
-  return a.day === b.day && a.time === b.time;
-}
-
-function withSlot(task: MeetingTask, slot: Slot): MeetingTask {
-  const date = parseDate(slot.day ?? undefined);
-  return {
-    ...task,
-    deadlineDate: date ? slot.day! : undefined,
-    deadlineTime: date ? (slot.time ?? undefined) : undefined,
-    deadline: date ? shortDate.format(date) : undefined,
-  };
-}
 
 function isNarrowScreen() {
   return (
@@ -65,6 +54,7 @@ export function TaskCalendar({
   useEffect(() => {
     setEntries(tasks.map((task, id) => ({ id, task })));
   }, [tasks]);
+
   const [month, setMonth] = useState(() => {
     const first = tasks
       .map(taskDate)
@@ -402,6 +392,7 @@ export function TaskCalendar({
           open={assigneePanelOpen}
           assignees={assignees}
           selected={selectedAssignees}
+          colors={colors}
           onToggle={onToggleAssignee}
           onToggleAll={onToggleAllAssignees}
           onHide={() => setAssigneeSidebarOpen(false)}

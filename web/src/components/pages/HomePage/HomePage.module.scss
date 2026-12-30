@@ -70,7 +70,6 @@
 }
 
 .home-page__summary-section {
-  gap: 10px;
   width: min(768px, 100% - 32px);
   margin: 0 auto;
 }
@@ -141,10 +140,6 @@
   ol {
     margin: 0;
   }
-}
-
-.home-page__error {
-  color: #a12020;
 }
 
 .home-page__loader {

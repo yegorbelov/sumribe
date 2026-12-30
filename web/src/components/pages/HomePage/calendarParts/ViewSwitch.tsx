@@ -17,7 +17,11 @@ export function ViewSwitch({
   onChange: (view: CalendarView) => void;
 }) {
   return (
-    <div className={styles['view-switch']} aria-label='Вид календаря'>
+    <div
+      className={styles['view-switch']}
+      role='group'
+      aria-label='Вид календаря'
+    >
       {VIEWS.map(([key, label]) => (
         <Button
           key={key}

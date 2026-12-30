@@ -19,6 +19,7 @@
 
 # Go
 /api/bin/
+/api/tmp/
 /api/vendor/
 *.exe
 *.dll

@@ -21,11 +21,9 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
 
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     },
-    "include": ["src"],
 
     // Some stricter flags (disabled by default)
     "noUnusedLocals": false,
@@ -33,5 +31,6 @@
     "noPropertyAccessFromIndexSignature": false
   },
 
+  "include": ["src", "bun-env.d.ts", "build.ts", "sass-plugin.ts"],
   "exclude": ["dist", "node_modules"]
 }

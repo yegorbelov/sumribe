@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/joho/godotenv"
 	"github.com/labstack/echo/v5"
@@ -12,21 +13,42 @@ import (
 	"api/internal/handler"
 )
 
+const (
+	defaultAllowedOrigin = "http://localhost:3000"
+	maxRequestBodyBytes  = 1 << 20 // 1 МБ: хвост для 24 000 символов текста и JSON-обёртки
+)
+
+func allowedOrigins() []string {
+	raw := strings.TrimSpace(os.Getenv("ALLOWED_ORIGINS"))
+	if raw == "" {
+		return []string{defaultAllowedOrigin}
+	}
+	origins := make([]string, 0, strings.Count(raw, ",")+1)
+	for _, origin := range strings.Split(raw, ",") {
+		if trimmed := strings.TrimSpace(origin); trimmed != "" {
+			origins = append(origins, trimmed)
+		}
+	}
+	if len(origins) == 0 {
+		return []string{defaultAllowedOrigin}
+	}
+	return origins
+}
+
 func main() {
 	e := echo.New()
 
 	if err := godotenv.Load(); err != nil {
-        log.Println(".env not found")
-    }
+		log.Println(".env not found")
+	}
 
-    key := os.Getenv("DEEPSEEK_API_KEY")
-    if key == "" {
-        log.Fatal("no api key")
-    }
-
+	key := os.Getenv("DEEPSEEK_API_KEY")
+	if key == "" {
+		log.Fatal("no api key")
+	}
 
 	corsConfig := middleware.CORSConfig{
-		AllowOrigins: []string{"http://localhost:3000", "https://sumribe-web-alpha.vercel.app"},
+		AllowOrigins: allowedOrigins(),
 		AllowMethods: []string{
 			http.MethodGet,
 			http.MethodPost,
@@ -43,10 +65,9 @@ func main() {
 		},
 		AllowCredentials: true,
 	}
-	
-	log.Printf("CORS AllowCredentials: %v", corsConfig.AllowCredentials)
-	
+
 	e.Use(middleware.CORSWithConfig(corsConfig))
+	e.Use(middleware.BodyLimit(maxRequestBodyBytes))
 
 	e.GET("/health", echo.HandlerFunc(handler.HealthCheck))
 	e.POST("/summarize", echo.HandlerFunc(handler.Summarize))

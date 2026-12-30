@@ -1,12 +1,6 @@
-import { taskTime } from './calendarExport';
+import type { MeetingTask } from '@/api/summarize';
 
-export type MeetingTask = {
-  title: string;
-  assignee?: string;
-  deadline?: string;
-  deadlineDate?: string;
-  deadlineTime?: string;
-};
+export type { MeetingTask };
 
 export type Entry = { id: number; task: MeetingTask };
 export type Slot = { day: string | null; time: string | null };
@@ -47,6 +41,15 @@ export function parseDate(value?: string) {
 
 export function taskDate(task: MeetingTask) {
   return parseDate(task.deadlineDate) ?? parseDate(task.deadline);
+}
+
+export function taskTime(task: { deadlineTime?: string; deadline?: string }) {
+  const match =
+    task.deadlineTime?.match(/^([01]\d|2[0-3]):([0-5]\d)$/) ??
+    task.deadline?.match(/(?:^|[^\d])([01]?\d|2[0-3]):([0-5]\d)(?!\d)/);
+  return match
+    ? String(Number(match[1])).padStart(2, '0') + ':' + match[2]
+    : null;
 }
 
 export const weekday = new Intl.DateTimeFormat('ru', { weekday: 'long' });

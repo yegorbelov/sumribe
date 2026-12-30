@@ -7,6 +7,7 @@ export function AssigneeSidebar({
   open,
   assignees,
   selected,
+  colors,
   onToggle,
   onToggleAll,
   onHide,
@@ -14,6 +15,7 @@ export function AssigneeSidebar({
   open: boolean;
   assignees: string[];
   selected: ReadonlySet<string>;
+  colors: Map<string, string>;
   onToggle: (name: string) => void;
   onToggleAll: () => void;
   onHide: () => void;
@@ -54,6 +56,7 @@ export function AssigneeSidebar({
         <AssigneeFilter
           assignees={assignees}
           selected={selected}
+          colors={colors}
           onToggle={onToggle}
           onToggleAll={onToggleAll}
         />

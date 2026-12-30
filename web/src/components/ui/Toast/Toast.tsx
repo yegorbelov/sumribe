@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AlertCircle, Info, X } from 'lucide-react';
 import Button from '../Button/Button';
 import styles from './Toast.module.scss';
@@ -12,12 +12,37 @@ export default function Toast({
   messages: ToastMessage[];
   onDismiss: (id: number) => void;
 }) {
+  const timers = useRef(new Map<number, number>());
+
   useEffect(() => {
-    const timers = messages.map(({ id, type }) =>
-      window.setTimeout(() => onDismiss(id), type === 'error' ? 8000 : 4500),
-    );
-    return () => timers.forEach(window.clearTimeout);
+    for (const [id, timer] of timers.current) {
+      if (!messages.some((message) => message.id === id)) {
+        window.clearTimeout(timer);
+        timers.current.delete(id);
+      }
+    }
+    for (const { id, type } of messages) {
+      if (timers.current.has(id)) continue;
+      timers.current.set(
+        id,
+        window.setTimeout(
+          () => {
+            timers.current.delete(id);
+            onDismiss(id);
+          },
+          type === 'error' ? 8000 : 4500,
+        ),
+      );
+    }
   }, [messages, onDismiss]);
+
+  useEffect(
+    () => () => {
+      for (const timer of timers.current.values()) window.clearTimeout(timer);
+      timers.current.clear();
+    },
+    [],
+  );
 
   return (
     <div className={styles['toast-stack']}>

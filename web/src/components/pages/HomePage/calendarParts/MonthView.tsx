@@ -3,6 +3,7 @@ import styles from '../TaskCalendar.module.scss';
 import Button from '../../../ui/Button/Button';
 import {
   dateKey,
+  shortDate,
   slotOf,
   type Drop,
   type Entry,
@@ -68,6 +69,7 @@ export function MonthView({
             <Button
               className={styles['month-grid__day-select']}
               onClick={() => onSelectDay(date)}
+              aria-label={'Открыть день: ' + shortDate.format(date)}
             >
               <time
                 dateTime={day}

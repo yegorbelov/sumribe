@@ -47,19 +47,19 @@ const systemPrompt = `Ты — ассистент для суммаризаци�
 - Внутри JSON экранируй специальные символы корректно.`
 
 type deepseekResponseFormat struct {
-    Type string `json:"type"`
+	Type string `json:"type"`
 }
 
 type deepseekThinking struct {
-    Type string `json:"type"`
+	Type string `json:"type"`
 }
 
 type deepseekRequest struct {
-    Model          string                  `json:"model"`
-    Messages       []deepseekMessage       `json:"messages"`
-    Temperature    float64                 `json:"temperature"`
-    ResponseFormat deepseekResponseFormat `json:"response_format"`
-    Thinking deepseekThinking `json:"thinking"`
+	Model          string                 `json:"model"`
+	Messages       []deepseekMessage      `json:"messages"`
+	Temperature    float64                `json:"temperature"`
+	ResponseFormat deepseekResponseFormat `json:"response_format"`
+	Thinking       deepseekThinking       `json:"thinking"`
 }
 
 type deepseekMessage struct {
@@ -68,77 +68,77 @@ type deepseekMessage struct {
 }
 
 type deepseekResponse struct {
-    Choices []struct {
-        Message struct {
-            Content string `json:"content"`
-        } `json:"message"`
-        FinishReason string `json:"finish_reason"`
-    } `json:"choices"`
+	Choices []struct {
+		Message struct {
+			Content string `json:"content"`
+		} `json:"message"`
+		FinishReason string `json:"finish_reason"`
+	} `json:"choices"`
 }
 
 func Summarize(ctx context.Context, text string) (*model.SummarizeResponse, error) {
-    apiKey := os.Getenv("DEEPSEEK_API_KEY")
-    if apiKey == "" {
-        return nil, fmt.Errorf("DEEPSEEK_API_KEY is not set")
-    }
+	apiKey := os.Getenv("DEEPSEEK_API_KEY")
+	if apiKey == "" {
+		return nil, fmt.Errorf("DEEPSEEK_API_KEY is not set")
+	}
 
-    body, err := json.Marshal(deepseekRequest{
-        Model: "deepseek-flash",
-        Messages: []deepseekMessage{
-            {Role: "system", Content: systemPrompt + "\nТекущая дата: " + time.Now().Format("2006-01-02")},
-            {Role: "user", Content: text},
-        },
-        Temperature: 0.3,
-        ResponseFormat: deepseekResponseFormat{
-            Type: "json_object",
-        },
-        Thinking: deepseekThinking{
-            Type: "disabled",
-        },
-    })
-    if err != nil {
-        return nil, fmt.Errorf("failed to encode request: %w", err)
-    }
+	body, err := json.Marshal(deepseekRequest{
+		Model: "deepseek-flash",
+		Messages: []deepseekMessage{
+			{Role: "system", Content: systemPrompt + "\nТекущая дата: " + time.Now().Format("2006-01-02")},
+			{Role: "user", Content: text},
+		},
+		Temperature: 0.3,
+		ResponseFormat: deepseekResponseFormat{
+			Type: "json_object",
+		},
+		Thinking: deepseekThinking{
+			Type: "disabled",
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to encode request: %w", err)
+	}
 
-    ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
-    defer cancel()
+	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
 
-    req, err := http.NewRequestWithContext(
-        ctx,
-        http.MethodPost,
-        "https://api.deepseek.com/chat/completions",
-        bytes.NewReader(body),
-    )
-    if err != nil {
-        return nil, fmt.Errorf("failed to create request: %w", err)
-    }
+	req, err := http.NewRequestWithContext(
+		ctx,
+		http.MethodPost,
+		"https://api.deepseek.com/chat/completions",
+		bytes.NewReader(body),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
+	}
 
-    req.Header.Set("Authorization", "Bearer "+apiKey)
-    req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+apiKey)
+	req.Header.Set("Content-Type", "application/json")
 
-    resp, err := http.DefaultClient.Do(req)
-    if err != nil {
-        return nil, fmt.Errorf("failed to send request to DeepSeek: %w", err)
-    }
-    defer resp.Body.Close()
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to send request to DeepSeek: %w", err)
+	}
+	defer resp.Body.Close()
 
-    if resp.StatusCode != http.StatusOK {
-        return nil, fmt.Errorf("DeepSeek returned status code %d", resp.StatusCode)
-    }
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("DeepSeek returned status code %d", resp.StatusCode)
+	}
 
-    var dsResp deepseekResponse
-    if err := json.NewDecoder(resp.Body).Decode(&dsResp); err != nil {
-        return nil, fmt.Errorf("failed to decode DeepSeek response: %w", err)
-    }
+	var dsResp deepseekResponse
+	if err := json.NewDecoder(resp.Body).Decode(&dsResp); err != nil {
+		return nil, fmt.Errorf("failed to decode DeepSeek response: %w", err)
+	}
 
-    if len(dsResp.Choices) == 0 {
-        return nil, fmt.Errorf("DeepSeek returned an empty response")
-    }
+	if len(dsResp.Choices) == 0 {
+		return nil, fmt.Errorf("DeepSeek returned an empty response")
+	}
 
-    var result model.SummarizeResponse
-    if err := json.Unmarshal([]byte(dsResp.Choices[0].Message.Content), &result); err != nil {
-        return nil, fmt.Errorf("AI returned invalid JSON: %w", err)
-    }
+	var result model.SummarizeResponse
+	if err := json.Unmarshal([]byte(dsResp.Choices[0].Message.Content), &result); err != nil {
+		return nil, fmt.Errorf("AI returned invalid JSON: %w", err)
+	}
 
-    return &result, nil
+	return &result, nil
 }
