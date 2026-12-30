@@ -43,12 +43,10 @@
   color: #fff;
   box-shadow: 0 4px 0 var(--color-accent);
   border-radius: 50px;
-  font: 600 20px/1.3 'Manrope', sans-serif;
+  font:
+    600 20px/1.3 'Manrope',
+    sans-serif;
   align-self: center;
-
-  &:disabled {
-    cursor: wait;
-  }
 }
 
 .home-page__submit__icon {
@@ -82,26 +80,36 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
+  min-width: 0;
   text-align: center;
 }
 
+.home-page__summary-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+
 .home-page__copy {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #d0d4da;
+  border-radius: 999px;
   background: transparent;
-  color: #8a8f98;
+  font: var(--small);
+  color: #505761;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
+    border-color 0.15s ease,
     color 0.15s ease;
 
   &:hover {
-    background: #e9e9e9;
+    background: var(--color-surface);
     color: #20242b;
   }
 
@@ -111,21 +119,15 @@
   }
 }
 
-.home-page__copy--done {
-  color: #2f7d4f;
-
-  &:hover {
-    color: #2f7d4f;
-  }
-}
-
 .home-page__markdown {
   font: var(--regular);
 
   h1,
   h2,
   h3 {
-    font: 600 24px/1.3 'Manrope', sans-serif;
+    font:
+      600 24px/1.3 'Manrope',
+      sans-serif;
     text-align: left;
   }
 

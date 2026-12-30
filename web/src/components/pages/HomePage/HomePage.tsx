@@ -204,30 +204,6 @@ export default function HomePage() {
                 <h2 className={styles['home-page__summary-title']}>
                   <FileText size={28} strokeWidth={1.8} aria-hidden='true' />{' '}
                   Краткое резюме встречи
-                  {result.summary.trim() && (
-                    <button
-                      type='button'
-                      className={[
-                        styles['home-page__copy'],
-                        summaryCopied ? styles['home-page__copy--done'] : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      onClick={handleCopySummary}
-                      aria-label={
-                        summaryCopied
-                          ? 'Резюме скопировано'
-                          : 'Скопировать резюме'
-                      }
-                      title={summaryCopied ? 'Скопировано' : 'Скопировать резюме'}
-                    >
-                      {summaryCopied ? (
-                        <Check size={20} strokeWidth={2.2} aria-hidden='true' />
-                      ) : (
-                        <Copy size={20} strokeWidth={1.8} aria-hidden='true' />
-                      )}
-                    </button>
-                  )}
                 </h2>
                 <div className={styles['home-page__markdown']}>
                   <ReactMarkdown>{result.summary || ''}</ReactMarkdown>
@@ -235,6 +211,22 @@ export default function HomePage() {
                     <p>На встрече не обсуждали задачи.</p>
                   )}
                 </div>
+                {result.summary.trim() && (
+                  <div className={styles['home-page__summary-actions']}>
+                    <button
+                      type='button'
+                      className={styles['home-page__copy']}
+                      onClick={handleCopySummary}
+                    >
+                      {summaryCopied ? (
+                        <Check size={16} strokeWidth={2} aria-hidden='true' />
+                      ) : (
+                        <Copy size={16} strokeWidth={1.8} aria-hidden='true' />
+                      )}
+                      {summaryCopied ? 'Скопировано' : 'Скопировать'}
+                    </button>
+                  </div>
+                )}
               </section>
               {hasResult && (
                 <TaskCalendar

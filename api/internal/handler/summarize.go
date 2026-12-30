@@ -1,14 +1,41 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"api/internal/model"
 	"api/internal/service"
 
 	"github.com/labstack/echo/v5"
 )
+
+const (
+	MinTextLength = 40
+	MaxTextLength = 24000
+)
+
+var (
+	errTextRequired = errors.New("Вставьте текст встречи")
+	errTextTooShort = errors.New("Текст слишком короткий. Минимум 40 символов.")
+	errTextTooLong  = errors.New("Текст слишком длинный. Максимум 24 000 символов.")
+)
+
+func validateText(text string) error {
+	length := utf8.RuneCountInString(text)
+	switch {
+	case strings.TrimSpace(text) == "":
+		return errTextRequired
+	case length < MinTextLength:
+		return errTextTooShort
+	case length > MaxTextLength:
+		return errTextTooLong
+	default:
+		return nil
+	}
+}
 
 func Summarize(c *echo.Context) error {
 	var req model.SummarizeRequest
@@ -18,9 +45,9 @@ func Summarize(c *echo.Context) error {
 		})
 	}
 
-	if len(req.Text) == 0 || len(strings.TrimSpace(req.Text)) == 0 {
+	if err := validateText(req.Text); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{
-			"message": "text",
+			"message": err.Error(),
 		})
 	}
 
